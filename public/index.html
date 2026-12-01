@@ -1,0 +1,1896 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<!-- Si el frontend vive en otro dominio (p. ej. WordPress), escribe aquí la URL del servidor: content="https://api.tudominio.cl" -->
+<meta name="afd-api" content="">
+<title>AllFirstDiscovery — Inteligencia Científica y Síntesis de Investigación</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Libre+Franklin:wght@400;500;600;700&family=Source+Serif+4:ital,opsz,wght@0,8..60,400;0,8..60,500;0,8..60,600;1,8..60,400&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#EEF0F3;
+  --s1:#FFFFFF;
+  --s2:#F4F5F7;
+  --s3:#E8EAEE;
+  --bd:#DCDFE5;
+  --bd2:#C3C8D1;
+  --ink:#15171C;
+  --ink2:#2F343E;
+  --mut:#4D5461;
+  --dim:#666D7A;
+  --lime:#C8F542;
+  --acc:#3F6212;
+  --lime-dim:rgba(163,214,30,.16);
+  --cyan:#0369A1;
+  --warn:#C2410C;
+  --e:cubic-bezier(.16,1,.3,1);
+  --ui:'Libre Franklin','Helvetica Neue',Arial,sans-serif;
+  --serif:'Source Serif 4',Georgia,'Times New Roman',serif;
+  --mono:'Libre Franklin','Helvetica Neue',Arial,sans-serif;
+  --code:'IBM Plex Mono',ui-monospace,Menlo,monospace;
+  color-scheme:light;
+}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{
+  margin:0;
+  background:var(--bg);
+  color:var(--ink);
+  font:14px/1.5 var(--ui);
+  overflow:hidden;
+  -webkit-font-smoothing:antialiased;
+  text-rendering:optimizeLegibility;
+}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:2px solid var(--cyan);outline-offset:2px}
+h1,h2,h3,h4{letter-spacing:-.02em;margin:0}
+.mono{font-family:var(--mono);font-size:12px;font-variant-numeric:tabular-nums;letter-spacing:0}
+body{font-variant-numeric:tabular-nums}
+
+/* Scrollbars técnicos */
+::-webkit-scrollbar{width:6px;height:6px}
+::-webkit-scrollbar-track{background:transparent}
+::-webkit-scrollbar-thumb{background:#C3C8D1;border-radius:3px}
+::-webkit-scrollbar-thumb:hover{background:#9AA1AD}
+
+.app{display:grid;grid-template-rows:50px minmax(0,1fr);height:100vh}
+
+/* Topbar */
+.top{
+  display:flex;align-items:center;gap:12px;padding:0 14px;
+  border-bottom:1px solid var(--bd);
+  background:rgba(255,255,255,.94);
+  backdrop-filter:blur(12px);
+  z-index:20;
+}
+.logo{display:flex;align-items:center;gap:9px;font-weight:700;font-size:14px;letter-spacing:-.02em;white-space:nowrap;margin-right:4px}
+.logo b{color:var(--acc);font-weight:700}
+.logo-badge{
+  font:600 9.5px var(--mono);padding:2px 5px;border-radius:4px;
+  background:var(--lime-dim);color:var(--acc);border:1px solid rgba(63,98,18,.3);
+}
+
+.date{display:flex;align-items:center;border:1px solid var(--bd);border-radius:6px;background:var(--bg);position:relative;height:32px}
+.date button{background:none;border:0;height:30px;padding:0 9px;color:var(--mut);transition:color 140ms var(--e),background 140ms var(--e)}
+.date button:hover{color:var(--ink);background:var(--s2)}
+.date .dl{font-family:var(--mono);font-size:12px;color:var(--ink);padding:0 11px;border-inline:1px solid var(--bd);white-space:nowrap;display:flex;align-items:center;gap:6px}
+.date .dl::before{content:"";width:6px;height:6px;border-radius:50%;background:var(--lime);box-shadow:0 0 8px var(--lime)}
+
+.cal{position:absolute;top:38px;left:0;z-index:60;background:var(--s1);border:1px solid var(--bd2);border-radius:8px;padding:12px;width:264px;display:none;box-shadow:0 16px 40px rgba(21,23,28,.16)}
+.cal.on{display:block}
+.cal-h{display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;font-weight:600;font-size:13px}
+.cal-g{display:grid;grid-template-columns:repeat(7,1fr);gap:2px;text-align:center}
+.cal-g span{font:10px var(--mono);color:var(--dim);padding:4px 0}
+.cal-g button{height:30px;border:0;border-radius:4px;background:none;font:12px var(--mono);color:var(--mut);position:relative}
+.cal-g button:hover{background:var(--s2);color:var(--ink)}
+.cal-g button.has::after{content:"";position:absolute;bottom:4px;left:50%;width:4px;height:4px;margin-left:-2px;border-radius:50%;background:var(--lime)}
+.cal-g button.sel{background:var(--lime);color:#090A0D;font-weight:600}
+.cal-g button.sel::after{background:#090A0D}
+
+.search{
+  flex:1;max-width:400px;display:flex;align-items:center;gap:8px;height:32px;padding:0 10px;
+  border:1px solid var(--bd);border-radius:6px;background:var(--bg);color:var(--dim);text-align:left;
+  transition:border-color 150ms var(--e);
+}
+.search:hover{border-color:var(--bd2);color:var(--mut)}
+.search span{flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:12.5px}
+kbd{font:10.5px var(--code);border:1px solid var(--bd2);border-radius:4px;padding:1px 5px;color:var(--mut);background:var(--s1)}
+
+.modes{display:flex;gap:2px;margin-left:auto;background:var(--bg);border:1px solid var(--bd);border-radius:6px;padding:2px}
+.modes button{border:0;background:none;height:28px;padding:0 11px;border-radius:4px;color:var(--mut);white-space:nowrap;font-size:12.5px;font-weight:500;transition:all 150ms var(--e)}
+.modes button i{font:normal 10.5px var(--mono);color:var(--dim);margin-right:6px}
+.modes button:hover{color:var(--ink)}
+.modes button.on{background:var(--s2);color:var(--ink);box-shadow:inset 0 0 0 1px var(--bd2)}
+.modes button.on i{color:var(--acc)}
+
+/* Buttons & Badges */
+.btn{
+  height:32px;padding:0 12px;border-radius:6px;border:1px solid var(--bd);background:var(--s2);
+  font-size:12.5px;font-weight:500;display:inline-flex;align-items:center;gap:6px;white-space:nowrap;
+  transition:all 140ms var(--e);
+}
+.btn:hover{border-color:var(--bd2);background:var(--s3)}
+.btn.pri{background:var(--lime);color:#15171C;border-color:#A8D61F;font-weight:600}
+.btn.pri:hover{background:#B9EC2C;transform:translateY(-1px)}
+.btn.on{border-color:var(--acc);color:var(--acc);background:var(--lime-dim)}
+.btn.sm{height:26px;padding:0 8px;font-size:11.5px}
+.badge{display:inline-flex;align-items:center;height:20px;padding:0 6px;border-radius:4px;font:500 11px var(--mono);border:1px solid var(--bd2);color:var(--mut);white-space:nowrap;background:rgba(21,23,28,.025)}
+
+.view{min-height:0;height:100%;display:none}
+.view.on{display:grid}
+.scroll-y{overflow:auto;min-height:0}
+.empty{border:1px dashed var(--bd2);border-radius:8px;padding:36px 24px;color:var(--mut);text-align:center;background:var(--s1)}
+
+/* Textura técnica de laboratorio */
+.lab-grid{
+  background-image:
+    linear-gradient(to right, rgba(21,23,28,.035) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(21,23,28,.035) 1px, transparent 1px);
+  background-size:28px 28px;
+}
+
+/* VISTA 1: DAILY FEED */
+#feed{grid-template-columns:250px minmax(0,1fr)}
+.side{border-right:1px solid var(--bd);background:var(--s1);padding:16px 12px 28px}
+.side h4{font:600 10.5px var(--mono);letter-spacing:.07em;text-transform:uppercase;color:var(--dim);margin:20px 6px 8px;display:flex;justify-content:space-between;align-items:center}
+.side h4:first-child{margin-top:2px}
+.side h4 button{border:0;background:none;color:var(--cyan);font:10.5px var(--mono);padding:0;text-transform:none;letter-spacing:0}
+.row{display:flex;align-items:center;gap:8px;width:100%;min-height:30px;padding:0 8px;border:0;background:none;border-radius:5px;color:var(--mut);text-align:left;font-size:13px;transition:all 120ms var(--e)}
+.row:hover{background:var(--s2);color:var(--ink)}
+.row.on{color:var(--ink);background:var(--s2);font-weight:500}
+.row .ct{margin-left:auto;font:11px var(--mono);color:var(--dim)}
+.row.on .ct{color:var(--acc)}
+.chk{width:13px;height:13px;border:1px solid var(--bd2);border-radius:3px;flex:none;display:grid;place-items:center;transition:all 120ms var(--e)}
+.row.on .chk{background:var(--lime);border-color:var(--acc)}
+.row.on .chk::after{content:"";width:7px;height:4px;border-left:1.5px solid #090A0D;border-bottom:1.5px solid #090A0D;transform:rotate(-45deg) translateY(-1px)}
+
+.chips{display:flex;flex-wrap:wrap;gap:5px;padding:0 4px}
+.chip{height:25px;padding:0 9px;border-radius:4px;border:1px solid var(--bd);background:var(--bg);color:var(--mut);font-size:12px;transition:all 120ms var(--e)}
+.chip:hover{color:var(--ink);border-color:var(--bd2)}
+.chip.on{border-color:var(--acc);color:var(--acc);background:var(--lime-dim)}
+
+.repo-cta{
+  margin-top:22px;width:100%;display:flex;align-items:center;justify-content:space-between;
+  padding:11px 12px;border:1px solid var(--bd2);border-radius:8px;
+  background:linear-gradient(180deg, var(--s2) 0%, var(--bg) 100%);
+  color:var(--ink);font-weight:500;font-size:13px;transition:all 150ms var(--e);
+}
+.repo-cta:hover{border-color:var(--acc);transform:translateY(-1px)}
+.repo-cta .mono{color:var(--acc);font-size:13px;font-weight:600}
+
+.main{padding:26px clamp(18px,3.5vw,44px) 70px}
+.fh{display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:14px;padding-bottom:18px;border-bottom:1px solid var(--bd);margin-bottom:20px;max-width:1120px}
+.fh .eyebrow{font:600 11px var(--mono);letter-spacing:.09em;color:var(--acc);display:flex;align-items:center;gap:8px}
+.fh h1{font-size:26px;margin-top:6px;font-weight:700}
+.fh .stats{font:12px var(--mono);color:var(--mut);margin-top:6px}
+.fh .stats b{color:var(--ink);font-weight:600}
+
+.seg{display:flex;border:1px solid var(--bd);border-radius:6px;overflow:hidden;background:var(--bg)}
+.seg button{height:28px;padding:0 11px;border:0;background:none;color:var(--mut);font-size:12px;font-weight:500}
+.seg button+button{border-left:1px solid var(--bd)}
+.seg button:hover{color:var(--ink)}
+.seg button.on{background:var(--s2);color:var(--ink)}
+
+.cards{display:grid;gap:12px;max-width:1120px}
+.cards.grid{grid-template-columns:repeat(auto-fill,minmax(330px,1fr))}
+.card{
+  background:var(--s1);border:1px solid var(--bd);border-radius:8px;padding:18px 20px;
+  transition:border-color 150ms var(--e), transform 150ms var(--e), background 150ms var(--e);
+  display:flex;flex-direction:column;gap:10px;position:relative;
+}
+.card:hover{border-color:var(--bd2);box-shadow:0 2px 10px rgba(21,23,28,.06)}
+.meta{display:flex;flex-wrap:wrap;gap:6px 12px;align-items:center;font:11.5px var(--mono);color:var(--dim)}
+.jb{color:var(--ink);border:1px solid var(--bd2);background:var(--bg);border-radius:4px;padding:2px 7px;font-weight:500}
+.qb{color:var(--acc);background:var(--lime-dim);border:1px solid rgba(63,98,18,.3);padding:1px 6px;border-radius:4px;font-size:10.5px}
+.card h3{font:500 19.5px/1.32 var(--serif);letter-spacing:-.01em;color:var(--ink);cursor:pointer;transition:color 120ms var(--e)}
+.card h3:hover{color:var(--acc)}
+.au{margin:0;color:var(--mut);font-size:12.5px}
+.au span{color:var(--dim)}
+
+/* Barra estructural de anatomía */
+.anat-wrap{display:flex;flex-direction:column;gap:5px;padding:8px 10px;background:var(--bg);border:1px solid var(--bd);border-radius:6px}
+.sbar{display:flex;height:5px;gap:2px}
+.sbar i{border-radius:1.5px;display:block}
+.sleg{display:flex;flex-wrap:wrap;gap:4px 12px;font:10.5px var(--mono);color:var(--dim)}
+.sleg i{display:inline-block;width:6px;height:6px;border-radius:1.5px;margin-right:4px}
+
+.sum{margin:0;color:var(--ink2);font-size:13.5px;line-height:1.55;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.acts{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:4px;padding-top:10px;border-top:1px solid var(--bd)}
+.acts .area{margin-left:auto;font:11px var(--mono);color:var(--cyan);background:rgba(56,189,248,.08);border:1px solid rgba(56,189,248,.2);padding:2px 7px;border-radius:4px}
+
+/* VISTA 2: DEEP READER (PANTALLA COMPLETA DIVIDIDA) */
+.reader{position:fixed;top:50px;left:0;right:0;bottom:0;z-index:15;background:var(--bg);display:none;grid-template-rows:auto 2px minmax(0,1fr)}
+.reader.on{display:grid}
+.rtop{display:flex;align-items:center;gap:10px;padding:0 14px;border-bottom:1px solid var(--bd);background:var(--bg)}
+.rtop .rt{flex:1;display:flex;align-items:center;gap:10px;overflow:hidden}
+.rtop .rt .badge{flex:none;display:inline-block;max-width:38%;overflow:hidden;text-overflow:ellipsis;line-height:18px}
+.rtop>*{flex-shrink:0}.rtop .rt{flex:1 1 auto;min-width:80px}
+.rtop{min-height:46px;flex-wrap:wrap;row-gap:6px}
+@media (max-width:1280px){.rtop{padding:7px 14px}.rtop .rt{order:10;flex:1 1 100%}.rtop #rBack{margin-right:auto}}
+.lnav{scrollbar-width:thin}
+.rtop .rt strong{font:500 14.5px var(--serif);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:var(--ink)}
+.rprog{background:var(--bd);width:100%;height:2px}
+.rprog i{display:block;height:100%;width:0%;background:var(--lime);transition:width 80ms linear}
+
+.rgrid{display:grid;grid-template-columns:var(--split,1fr 1fr);min-height:0;transition:grid-template-columns 180ms var(--e)}
+.lpane{border-right:1px solid var(--bd);overflow:auto;min-height:0;background:var(--bg)}
+.lnav{
+  position:sticky;top:0;z-index:4;display:flex;gap:5px;overflow-x:auto;padding:10px 16px;
+  background:rgba(238,240,243,.94);border-bottom:1px solid var(--bd);backdrop-filter:blur(10px);
+}
+.lnav button{
+  flex:none;height:26px;padding:0 9px;border-radius:4px;border:1px solid var(--bd);background:var(--s1);
+  color:var(--mut);font:11px var(--mono);display:flex;align-items:center;gap:6px;transition:all 120ms var(--e);
+}
+.lnav button i{width:7px;height:7px;border-radius:2px;background:var(--c)}
+.lnav button:hover{color:var(--ink);border-color:var(--bd2)}
+.lnav button.on{border-color:var(--c);color:var(--ink);background:color-mix(in srgb,var(--c) 14%,var(--s1))}
+
+.blocks{padding:16px 16px 80px}
+.blk{
+  border:1px solid var(--bd);border-left:3px solid var(--c);border-radius:8px;background:var(--s1);
+  margin-bottom:12px;scroll-margin-top:62px;transition:border-color 150ms var(--e), background 150ms var(--e);
+}
+.blk.act{border-color:var(--c);background:color-mix(in srgb,var(--c) 5%,#fff)}
+.blk-h{display:flex;align-items:center;gap:10px;padding:12px 14px;cursor:pointer;user-select:none}
+.blk-h .n{font:600 11px var(--mono);color:color-mix(in srgb,var(--c) 70%,#000)}
+.blk-h h3{font-size:14px;font-weight:600;flex:1;color:var(--ink)}
+.blk-h .car{color:var(--dim);transition:transform 150ms var(--e)}
+.blk.closed .car{transform:rotate(-90deg)}
+.blk.closed .blk-b{display:none}
+.blk-b{padding:0 14px 14px;font-size:13.5px;color:var(--ink2);line-height:1.55}
+
+.kv{display:grid;grid-template-columns:122px minmax(0,1fr);gap:6px 12px;padding:9px 0;border-top:1px solid var(--bd)}
+.kv:first-child{border-top:0}
+.kv dt{font:11px var(--mono);color:var(--dim);padding-top:2px}
+.kv dd{margin:0}
+.jump{color:var(--cyan);background:none;border:0;padding:0 2px;font:11px var(--mono);text-decoration:underline;text-underline-offset:3px}
+.jump:hover{color:var(--acc)}
+
+.figs{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:9px;margin:10px 0}
+.fthumb{border:1px solid var(--bd);border-radius:6px;background:var(--bg);padding:9px;text-align:left;color:inherit;transition:border-color 140ms var(--e)}
+.fthumb:hover{border-color:var(--c)}
+.fthumb svg{width:100%;height:auto;display:block}
+.fthumb b{display:block;font:600 11px var(--mono);color:color-mix(in srgb,var(--c) 70%,#000);margin-top:7px}
+.fthumb small{display:block;color:var(--mut);font-size:12px;line-height:1.4;margin-top:2px}
+
+ol.steps{margin:6px 0;padding-left:0;list-style:none;counter-reset:s}
+ol.steps li{counter-increment:s;display:grid;grid-template-columns:30px minmax(0,1fr);padding:8px 0;border-top:1px solid var(--bd)}
+ol.steps li::before{content:counter(s,decimal-leading-zero);font:600 11px var(--mono);color:color-mix(in srgb,var(--c) 70%,#000);padding-top:2px}
+.ck{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
+.blk-f{display:flex;justify-content:flex-end;margin-top:12px;padding-top:10px;border-top:1px dashed var(--bd)}
+
+.refmap{width:100%;height:auto;display:block;margin:6px 0 6px;background:var(--bg);border:1px solid var(--bd);border-radius:6px}
+.reflist{margin:0;padding:0;list-style:none}
+.reflist li{display:flex;gap:8px;align-items:flex-start;padding:6px 0;border-top:1px solid var(--bd);font-size:12.5px}
+.reflist .badge{flex:none}
+
+/* Panel Derecho: Documento Subrayado */
+.rpane{overflow:auto;min-height:0;background:#151820;color:#E8EAEE;transition:background 180ms var(--e),color 180ms var(--e)}
+.rpane.light{background:#FFFFFF;color:#15171C}
+.doc{max-width:66ch;margin:0 auto;padding:42px 32px 180px;font:17.5px/1.68 var(--serif)}
+.doc .dmeta{font:11.5px var(--mono);color:var(--dim)}
+.doc h1{font:600 31px/1.18 var(--serif);letter-spacing:-.02em;margin:12px 0 12px}
+.doc h2{font:600 11px var(--mono);letter-spacing:.09em;text-transform:uppercase;color:var(--c);margin:36px 0 12px;display:flex;align-items:center;gap:8px}
+.doc h2::after{content:"";flex:1;height:1px;background:currentColor;opacity:.22}
+.doc p{margin:0 0 15px}
+.doc .auth{font-size:15.5px;margin:0;font-weight:500}
+.doc .inst{font-size:14px;color:var(--mut);font-style:italic;margin-top:2px}
+
+.hl{
+  --c:#888;
+  border-left:3px solid var(--c);
+  padding:4px 10px 4px 15px;
+  margin-left:-18px;
+  border-radius:0 5px 5px 0;
+  cursor:pointer;
+  scroll-margin-top:28vh;
+  transition:background 150ms var(--e);
+}
+.hl:hover,.hl.pre{background:color-mix(in srgb,var(--c) 11%,transparent)}
+.hl.flash{background:color-mix(in srgb,var(--c) 24%,transparent)}
+.rpane.light .hl:hover,.rpane.light .hl.pre{background:color-mix(in srgb,var(--c) 14%,transparent)}
+
+.dfig{margin:20px 0;padding:14px 16px;background:rgba(21,23,28,.025);border-radius:6px}
+.rpane.light .dfig{background:rgba(0,0,0,.03)}
+.dfig svg{width:100%;height:auto;display:block;background:#0E1117;border-radius:4px;padding:4px}
+.rpane.light .dfig svg{background:#FFFFFF;border:1px solid #E5E7EB}
+.dfig figcaption{font:13px/1.5 var(--ui);color:var(--mut);margin-top:9px}
+.rpane.light .dfig figcaption,.rpane.light .doc .inst{color:#4B5563}
+
+.dtab{width:100%;border-collapse:collapse;font:12.5px var(--mono);margin:6px 0 4px}
+.dtab th,.dtab td{padding:7px 8px;border-bottom:1px solid rgba(128,128,128,.28);text-align:right}
+.rpane.light .dtab th,.rpane.light .dtab td{border-color:rgba(0,0,0,.1)}
+.dtab th:first-child,.dtab td:first-child{text-align:left}
+.dtab th{font-weight:600;color:var(--c)}
+.doc ol.refs{padding-left:22px;font-size:14.5px;line-height:1.55}
+.doc ol.refs li{margin-bottom:7px}
+
+/* Popover contextual */
+.pop{
+  position:fixed;z-index:80;background:var(--s1);border:1px solid var(--bd2);border-radius:8px;
+  padding:6px;display:none;flex-direction:column;min-width:240px;box-shadow:0 16px 38px rgba(21,23,28,.18);
+}
+.pop.on{display:flex}
+.pop .ph{font:600 10.5px var(--mono);color:var(--mut);padding:5px 8px 6px;display:flex;align-items:center;gap:6px;border-bottom:1px solid var(--bd);margin-bottom:4px}
+.pop .ph i{width:8px;height:8px;border-radius:2px}
+.pop button{border:0;background:none;text-align:left;padding:8px 9px;border-radius:5px;font-size:12.5px;display:flex;align-items:center;justify-content:space-between;transition:background 120ms var(--e)}
+.pop button:hover{background:var(--s2);color:var(--acc)}
+
+/* VISTA 3: RESEARCH STUDIO */
+#studio{grid-template-columns:290px minmax(0,1fr) 320px}
+.col{border-right:1px solid var(--bd);background:var(--s1);padding:16px 12px 36px}
+.col:last-child{border-right:0;border-left:1px solid var(--bd)}
+.col h4{font:600 10.5px var(--mono);letter-spacing:.07em;text-transform:uppercase;color:var(--dim);margin:20px 2px 9px;display:flex;justify-content:space-between;align-items:center}
+.col h4:first-child{margin-top:0}
+.linkbtn{border:0;background:none;color:var(--cyan);font:inherit;padding:0;text-decoration:underline;text-underline-offset:2px}
+.linkbtn:hover{color:var(--acc)}
+
+/* Explorador tipo Windows */
+#sRepo{padding:0;display:flex;flex-direction:column;min-height:0;overflow:hidden}
+.xp-bar{display:flex;gap:6px;padding:10px;border-bottom:1px solid var(--bd)}
+.xp-bar input{flex:1;height:30px;border:1px solid var(--bd);border-radius:6px;background:var(--bg);padding:0 9px;font-size:12.5px}
+.xp-bar input:focus{outline:none;border-color:var(--cyan)}
+.xp-path{display:flex;align-items:center;gap:6px;padding:7px 12px;color:var(--mut);border-bottom:1px solid var(--bd);font-size:11px;background:var(--bg);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.tree{flex:1;overflow:auto;min-height:140px;padding:6px 6px 10px}
+.ti{display:flex;align-items:center;gap:6px;height:28px;padding:0 8px 0 calc(6px + var(--lv,0)*16px);border-radius:4px;cursor:pointer;color:var(--ink2);font-size:12.5px;user-select:none;border:1px solid transparent;white-space:nowrap;position:relative}
+.ti:hover{background:var(--s2)}
+.ti.sel{background:rgba(56,189,248,.13);border-color:rgba(56,189,248,.4);color:var(--ink)}
+.ti.dropt{background:var(--lime-dim);border-color:var(--acc)}
+.ti .car{width:12px;flex:none;color:var(--dim);font-size:8px;text-align:center;transition:transform 120ms var(--e)}
+.ti .car.o{transform:rotate(90deg)}
+.ti .car:hover{color:var(--ink)}
+.ti svg{flex:none}
+.ti .nm{flex:1;overflow:hidden;text-overflow:ellipsis}
+.ti .ct{font:10.5px var(--mono);color:var(--dim)}
+.ti.root{font-weight:600;color:var(--ink)}
+.ti.exi{color:var(--mut);font-size:12px}
+.ti.exi i{width:7px;height:7px;border-radius:2px;background:var(--c);flex:none}
+.ti.emptyf{color:var(--dim);font-style:italic;cursor:default;font-size:11.5px}
+.ti.emptyf:hover{background:none}
+.newf{display:flex;gap:6px;padding:4px 6px 4px 38px}
+.newf input{flex:1;height:28px;border:1px solid var(--lime);border-radius:4px;background:var(--bg);padding:0 8px;font-size:12.5px}
+.newf input:focus{outline:none}
+.xp-det{border-top:1px solid var(--bd);padding:12px 12px 16px;background:var(--bg);max-height:48%;overflow:auto;flex:none}
+.xp-det h4{margin:0 0 8px}
+.xp-det .t{font:500 14.5px/1.35 var(--serif);margin:4px 0 6px;color:var(--ink)}
+.xp-det p{margin:0 0 8px;font-size:12.5px;color:var(--mut);line-height:1.5}
+.xp-det .row2{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-top:8px}
+.xp-det select{height:26px;background:var(--s2);border:1px solid var(--bd);border-radius:6px;font-size:11.5px;padding:0 6px}
+.exrow{display:flex;gap:8px;padding:7px 0;border-top:1px solid var(--bd);font-size:12.5px;color:var(--ink2);line-height:1.45}
+.exrow i{width:7px;height:7px;border-radius:2px;background:var(--c);flex:none;margin-top:6px}
+.exrow .mono{display:block;margin-top:3px;color:var(--dim);font-size:10.5px}
+
+/* Editor guiado */
+.canvas{padding:22px clamp(16px,3vw,44px) 90px}
+.flow{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin-bottom:20px}
+.fstep{display:flex;gap:10px;align-items:flex-start;padding:10px 12px;border:1px solid var(--bd);border-radius:8px;background:var(--s1)}
+.fstep .num{width:22px;height:22px;border-radius:50%;flex:none;display:grid;place-items:center;font:600 11px var(--mono);border:1px solid var(--bd2);color:var(--mut)}
+.fstep.ok .num{background:var(--lime);border-color:var(--acc);color:#090A0D}
+.fstep.now{border-color:var(--acc);background:var(--lime-dim)}
+.fstep b{display:block;font-size:12.5px;font-weight:600}
+.fstep small{display:block;color:var(--mut);font-size:11.5px;line-height:1.35;margin-top:1px}
+.plabel{display:block;font:600 10.5px var(--mono);letter-spacing:.07em;color:var(--dim)}
+.ptitle{width:100%;background:none;border:0;border-bottom:1px solid var(--bd);font:700 21px/1.3 var(--ui);letter-spacing:-.02em;padding:4px 0 10px;color:var(--ink)}
+.ptitle:focus{outline:none;border-color:var(--acc)}
+.steps8{display:flex;gap:6px;overflow-x:auto;margin:16px 0 14px;padding-bottom:2px}
+.steps8 button{flex:none;display:flex;align-items:center;gap:7px;height:32px;padding:0 11px;border:1px solid var(--bd);border-radius:6px;background:var(--s1);color:var(--mut);font-size:12px;white-space:nowrap}
+.steps8 button:hover{color:var(--ink);border-color:var(--bd2)}
+.steps8 button.on{border-color:var(--acc);color:var(--ink);background:var(--lime-dim)}
+.ring{width:14px;height:14px;border-radius:50%;flex:none;background:conic-gradient(var(--lime) calc(var(--p)*1%),var(--bd2) 0)}
+.chead{border:1px solid var(--bd);border-radius:8px;background:var(--s1);padding:16px 18px;margin-bottom:12px}
+.chead .k{font:600 10.5px var(--mono);color:var(--acc);letter-spacing:.07em}
+.chead h2{font-size:22px;margin:4px 0 6px}
+.chead p{margin:0;color:var(--ink2);font-size:13.5px;max-width:70ch}
+.chead .bar{display:flex;align-items:center;gap:10px;margin-top:12px}
+.pbar{width:84px;height:4px;background:var(--bd);border-radius:2px;overflow:hidden}
+.pbar i{display:block;height:100%;background:var(--lime);transition:width 200ms var(--e)}
+.chead .pbar{flex:1;width:auto}
+.qcard{border:1px solid var(--bd);border-radius:8px;background:var(--s1);padding:14px 16px;margin-bottom:10px;transition:border-color 150ms var(--e)}
+.qcard:focus-within{border-color:var(--cyan)}
+.qh{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.qh .qn{font:600 11px var(--mono);color:var(--dim)}
+.qh b{font-size:14px;flex:1;font-weight:600}
+.st{font:500 10.5px var(--mono);padding:2px 7px;border-radius:4px;border:1px solid var(--bd2);color:var(--dim);white-space:nowrap}
+.st.prog{color:var(--cyan);border-color:rgba(56,189,248,.35)}
+.st.done{color:var(--acc);border-color:rgba(63,98,18,.35);background:var(--lime-dim)}
+.st.warn{color:var(--warn);border-color:rgba(249,115,22,.4);background:rgba(249,115,22,.08)}
+.qg{margin:5px 0 0;color:var(--mut);font-size:13px}
+.qcard textarea{width:100%;min-height:72px;margin-top:10px;resize:vertical;background:var(--bg);border:1px solid var(--bd);border-radius:6px;padding:10px 12px;font:15.5px/1.62 var(--serif);color:var(--ink);transition:border-color 150ms var(--e),background 150ms var(--e)}
+.qcard textarea:focus{outline:none;border-color:var(--cyan)}
+.qcard textarea.drop{border-color:var(--acc);background:var(--lime-dim)}
+.qact{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-top:8px}
+.cites{display:flex;flex-wrap:wrap;gap:4px;margin-left:auto}
+.cchip{font:10.5px var(--mono);color:var(--cyan);border:1px solid rgba(56,189,248,.3);border-radius:4px;padding:1px 6px}
+.picker{margin-top:8px;border:1px solid var(--bd2);border-radius:6px;background:var(--bg);padding:8px;max-height:280px;overflow:auto}
+.picker .ph2{font:600 10.5px var(--mono);color:var(--dim);margin:2px 2px 4px;text-transform:uppercase;letter-spacing:.06em}
+.pk{display:flex;gap:8px;align-items:flex-start;width:100%;text-align:left;border:0;background:none;padding:7px 8px;border-radius:4px;font-size:12.5px;color:var(--ink2);line-height:1.45}
+.pk:hover{background:var(--s2);color:var(--ink)}
+.pk i{width:7px;height:7px;border-radius:2px;background:var(--c);flex:none;margin-top:6px}
+.pk .mono{color:var(--dim);font-size:10.5px;display:block;margin-top:2px}
+.cnav{display:flex;justify-content:space-between;gap:8px;margin-top:16px}
+.refauto{background:var(--bg);border:1px solid var(--bd);border-radius:6px;padding:13px 15px;margin-top:10px;font:14px/1.6 var(--serif)}
+.refauto p{margin:0 0 8px;padding-left:2em;text-indent:-2em}
+
+/* Asistente */
+.next{border:1px solid var(--lime);background:var(--lime-dim);border-radius:8px;padding:12px}
+.next b{display:block;font-size:13.5px;margin-bottom:4px}
+.next p{margin:0 0 10px;color:var(--ink2);font-size:12.5px;line-height:1.5}
+.ins-card{background:var(--bg);border:1px solid var(--bd);border-radius:6px;padding:9px 11px;margin-bottom:7px;font-size:12.5px;line-height:1.45}
+.ins-card .mono{color:var(--cyan);font-size:10.5px;margin-bottom:2px}
+.prow{display:grid;grid-template-columns:minmax(0,1fr) 72px 36px;gap:8px;align-items:center;padding:6px 4px;border:0;background:none;width:100%;text-align:left;font-size:12.5px;color:var(--mut);border-radius:4px}
+.prow:hover{background:var(--s2);color:var(--ink)}
+.prow.act{color:var(--ink);font-weight:500}
+.prow .pbar{width:100%}
+.prow .mono{text-align:right;color:var(--dim)}
+.alert{display:flex;gap:8px;padding:8px 9px;border:1px solid rgba(249,115,22,.32);background:rgba(249,115,22,.08);border-radius:6px;margin-bottom:6px;font-size:12px;text-align:left;width:100%;color:#9A3412;transition:border-color 120ms var(--e)}
+.alert:hover{border-color:var(--warn)}
+.exp{display:grid;grid-template-columns:1fr 1fr;gap:7px}
+.big{font:700 32px/1 var(--mono);color:var(--acc);letter-spacing:-.03em}
+@media (max-width:1300px){.flow{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media (max-width:900px){#sRepo{max-height:none}.tree{max-height:50vh}.xp-det{max-height:none}}
+
+/* Principiantes + Repositorio */
+.steps8{flex-wrap:wrap;overflow:visible}
+.plrow{display:flex;justify-content:space-between;align-items:baseline;gap:10px;flex-wrap:wrap}
+.legend{font-size:12.5px;color:var(--mut);margin:-4px 0 12px;padding:8px 12px;border:1px dashed var(--bd2);border-radius:6px}
+.legend code{font:11.5px var(--code);color:var(--cyan)}
+.tip{margin-top:8px!important;color:var(--acc)!important;font-size:12.5px!important}
+.start{max-width:760px}
+.start .k{font:600 10.5px var(--mono);color:var(--acc);letter-spacing:.07em}
+.start h2{font-size:28px;margin:6px 0 8px}
+.start .lead{color:var(--ink2);margin:0 0 18px;font-size:14.5px;max-width:62ch}
+.fld{display:block;margin-bottom:14px}
+.fld span{display:block;font:600 10.5px var(--mono);color:var(--dim);letter-spacing:.06em;margin-bottom:3px;text-transform:uppercase}
+.fld small{display:block;color:var(--mut);font-size:12.5px;margin-bottom:6px}
+.fld input,.fld textarea{width:100%;background:var(--bg);border:1px solid var(--bd);border-radius:6px;padding:9px 11px;font-size:14px}
+.fld textarea{min-height:64px;resize:vertical;font:14px/1.5 var(--serif)}
+.start .fld input{height:44px;font-size:15px;background:var(--s1)}
+.fld input:focus,.fld textarea:focus{outline:none;border-color:var(--cyan)}
+.fld2{display:grid;grid-template-columns:90px minmax(0,1fr);gap:8px}
+.sh{font:600 10.5px var(--mono);color:var(--dim);letter-spacing:.07em;text-transform:uppercase;margin:22px 0 10px}
+.sug{display:flex;gap:12px;align-items:flex-start;justify-content:space-between;padding:12px 14px;border:1px solid var(--bd);border-radius:8px;background:var(--s1);margin-bottom:8px}
+.sug b{display:block;font:500 15px/1.35 var(--serif);margin:3px 0 4px}
+.sug p{margin:0;color:var(--mut);font-size:12.5px}
+.sug .btn{flex:none}
+.rv-row .nm svg{flex:none}
+ol.howto{list-style:none;counter-reset:h;margin:0;padding:0}
+ol.howto li{counter-increment:h;position:relative;padding:0 0 12px 34px}
+ol.howto li::before{content:counter(h);position:absolute;left:0;top:0;width:22px;height:22px;border-radius:50%;border:1px solid var(--bd2);display:grid;place-items:center;font:600 11px var(--mono);color:var(--acc)}
+ol.howto b{display:block;font-size:13px}
+ol.howto span{display:block;color:var(--mut);font-size:12.5px;line-height:1.45}
+#repoV{grid-template-columns:240px minmax(0,1fr) 340px}
+.rv-nav{border-right:1px solid var(--bd);background:var(--s1);padding:10px 6px}
+.navtip{color:var(--dim);font-size:10.5px;padding:0 8px;line-height:1.5}
+.rv-main{display:flex;flex-direction:column;min-height:0;background:var(--bg)}
+.rv-tool{display:flex;flex-wrap:wrap;gap:8px;align-items:center;padding:10px 14px;border-bottom:1px solid var(--bd);background:var(--s1)}
+.rv-tool h2{font-size:16px;margin-right:auto}
+.rv-tool input{height:32px;width:220px;border:1px solid var(--bd);border-radius:6px;background:var(--bg);padding:0 10px;font-size:12.5px}
+.rv-tool input:focus{outline:none;border-color:var(--cyan)}
+.rv-crumb{display:flex;align-items:center;gap:6px;padding:8px 14px;border-bottom:1px solid var(--bd);font:12px var(--mono);color:var(--mut)}
+.rv-crumb button{border:0;background:none;color:var(--ink);font:inherit;padding:2px 5px;border-radius:4px}
+.rv-crumb button:hover{background:var(--s2)}
+.rv-list{flex:1;overflow:auto;padding:4px 10px 24px;position:relative}
+.rv-head,.rv-row{display:grid;grid-template-columns:minmax(0,1fr) 170px 60px 76px 100px;gap:12px;align-items:center;padding:0 10px}
+.rv-head{height:32px;font:600 10.5px var(--mono);color:var(--dim);text-transform:uppercase;letter-spacing:.06em;border-bottom:1px solid var(--bd);position:sticky;top:0;background:var(--bg);z-index:1}
+.rv-row{height:40px;border-radius:4px;cursor:pointer;font-size:13px;border:1px solid transparent}
+.rv-row:hover{background:var(--s2)}
+.rv-row.sel{background:rgba(56,189,248,.13);border-color:rgba(56,189,248,.4)}
+.rv-row .nm{display:flex;align-items:center;gap:9px;overflow:hidden}
+.rv-row .nm span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.rv-row .m{font:11.5px var(--mono);color:var(--mut);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.rv-row .m.up{color:var(--acc)}
+.emptyrv{padding:18px 10px;color:var(--mut)}
+.dropzone{display:flex;flex-direction:column;align-items:center;gap:4px;width:100%;margin:16px 0 0;padding:26px 16px;border:1.5px dashed var(--bd2);border-radius:8px;background:none;color:var(--mut);text-align:center}
+.dropzone b{color:var(--ink);font-size:14px}
+.dropzone:hover{border-color:var(--acc);color:var(--ink)}
+.rv-over{position:absolute;inset:6px;border:2px dashed var(--lime);border-radius:8px;background:rgba(255,255,255,.93);display:none;place-items:center;font-weight:600;color:var(--acc);z-index:5;pointer-events:none}
+.rv-list.dragging .rv-over{display:grid}
+.rv-det{border-left:1px solid var(--bd);background:var(--s1);padding:16px 14px 40px}
+.rv-det h4,.rv-nav h4{font:600 10.5px var(--mono);letter-spacing:.07em;text-transform:uppercase;color:var(--dim);margin:0 0 10px}
+.rv-det .t{font:500 15px/1.35 var(--serif);margin:4px 0 6px}
+.rv-det .row2{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-top:10px}
+.rv-det select,.addex select{height:28px;background:var(--s2);border:1px solid var(--bd);border-radius:6px;font-size:12px;padding:0 6px}
+.xd{margin:8px 0;border:1px solid var(--bd);border-radius:6px;background:var(--bg)}
+.xd summary{cursor:pointer;padding:8px 10px;font-size:12.5px;color:var(--mut)}
+.xd p{margin:0;padding:0 10px 10px;font-size:12.5px;color:var(--ink2);line-height:1.5;max-height:240px;overflow:auto}
+.addex{margin-top:10px}
+.addex textarea{width:100%;min-height:64px;background:var(--bg);border:1px solid var(--bd);border-radius:6px;padding:8px 10px;font:14px/1.5 var(--serif);resize:vertical}
+.addex textarea:focus{outline:none;border-color:var(--cyan)}
+@media (max-width:1120px){#repoV{grid-template-columns:200px minmax(0,1fr);overflow:auto;grid-auto-rows:max-content}.rv-det{grid-column:1/-1;border-left:0;border-top:1px solid var(--bd)}}
+@media (max-width:900px){#repoV{grid-template-columns:minmax(0,1fr)}.rv-nav{border-right:0;border-bottom:1px solid var(--bd)}.rv-head,.rv-row{grid-template-columns:minmax(0,1fr) 52px}.rv-head>:nth-child(2),.rv-row>:nth-child(2),.rv-head>:nth-child(4),.rv-row>:nth-child(4),.rv-head>:nth-child(5),.rv-row>:nth-child(5){display:none}.rv-tool input{width:100%}}
+
+.rpane.light .doc h2,.rpane.light .dtab th{color:color-mix(in srgb,var(--c) 72%,#000)}
+.rpane:not(.light) .doc .inst,.rpane:not(.light) .dfig figcaption{color:#A9B0BC}
+.lpane .badge[style*="color:#EC4899"],.reflist .badge{background:#fff}
+/* Modo en vivo */
+.tgs{display:flex;flex-wrap:wrap;gap:6px}
+.tg{font-size:11.5px;color:var(--mut);border:1px solid var(--bd);border-radius:4px;padding:1px 7px;background:var(--s2)}
+.tg.ok{color:var(--acc);border-color:rgba(63,98,18,.3);background:var(--lime-dim)}
+.tg.ft{color:var(--cyan);border-color:rgba(3,105,161,.3);background:rgba(3,105,161,.06)}
+.tgm{font-size:10.5px;color:var(--acc);margin-left:auto;white-space:nowrap}
+.tgm+.ct{margin-left:6px}
+.ftnote{margin:18px 0;padding:14px 16px;border:1px dashed var(--bd2);border-radius:8px;font:14px/1.55 var(--ui);color:var(--mut)}
+.ftnote a,.doc a{color:var(--cyan)}
+.rpane:not(.light) .ftnote{color:#A9B0BC}
+.aibar{display:flex;align-items:center;gap:10px;justify-content:space-between;margin:12px 16px 0;padding:9px 12px;border:1px solid var(--bd);border-radius:8px;background:var(--s1);font-size:12.5px;color:var(--mut)}
+.aibadge{display:inline-block;font-size:11px;color:var(--acc);background:var(--lime-dim);border-radius:4px;padding:2px 7px;margin-bottom:6px}
+ul.kl{margin:4px 0;padding-left:18px}
+ul.kl li{margin:0 0 6px;line-height:1.5}
+/* Modales & Toast */
+.modal{position:fixed;inset:0;z-index:90;background:rgba(21,23,28,.42);backdrop-filter:blur(4px);display:none;align-items:flex-start;justify-content:center;padding:10vh 16px}
+.modal.on{display:flex}
+.mbox{width:min(660px,100%);background:var(--s1);border:1px solid var(--bd2);border-radius:8px;overflow:hidden;box-shadow:0 24px 64px rgba(21,23,28,.22);display:flex;flex-direction:column;max-height:80vh}
+.mbox input{width:100%;height:50px;background:none;border:0;border-bottom:1px solid var(--bd);padding:0 16px;font-size:15.5px}
+.mbox input:focus{outline:none}
+.kres{overflow:auto;padding:6px}
+.kres button{display:flex;gap:10px;align-items:baseline;width:100%;border:0;background:none;text-align:left;padding:9px 10px;border-radius:5px}
+.kres button:hover,.kres button.sel{background:var(--s2)}
+.kres .mono{color:var(--cyan);flex:none;width:82px}
+.mh{display:flex;align-items:center;justify-content:space-between;padding:12px 16px;border-bottom:1px solid var(--bd)}
+.mh h3{font-size:15px}
+.mbody{padding:14px 16px;overflow:auto}
+.mbody pre{margin:0;white-space:pre-wrap;font:12px/1.58 var(--code);color:var(--ink2);background:var(--bg);border:1px solid var(--bd);border-radius:6px;padding:13px;max-height:48vh;overflow:auto}
+.mbody p{color:var(--mut);margin:0 0 10px;font-size:13px}
+
+.toast{
+  position:fixed;bottom:22px;left:50%;transform:translateX(-50%) translateY(20px);z-index:99;
+  background:var(--lime);color:#090A0D;font-weight:600;font-size:13px;padding:9px 15px;border-radius:6px;
+  box-shadow:0 10px 28px rgba(21,23,28,.2);opacity:0;pointer-events:none;transition:all 150ms var(--e);
+}
+.toast.on{opacity:1;transform:translateX(-50%) translateY(0)}
+
+@media (pointer:coarse){.btn{height:38px}.row{min-height:38px}.chip{height:32px}}
+@media (max-width:1120px){
+  #studio{grid-template-columns:240px minmax(0,1fr)}
+  #studio .col:last-child{grid-column:1/-1;border-left:0;border-top:1px solid var(--bd)}
+  #studio{overflow:auto;grid-auto-rows:max-content}
+}
+@media (max-width:900px){
+  body{overflow:auto}.app{height:auto;min-height:100vh}
+  #feed,#studio{grid-template-columns:minmax(0,1fr)}
+  .side,.col{border-right:0;border-bottom:1px solid var(--bd)}
+  .search span,.modes button span,.logo-badge{display:none}.logo span{display:none}
+  .rgrid{grid-template-columns:minmax(0,1fr)!important;grid-template-rows:1fr 1fr}
+  .lpane{border-right:0;border-bottom:1px solid var(--bd)}
+  .rtop .rt strong,.lay{display:none}
+  .doc{padding:24px 20px 80px}
+}
+@media (max-width:900px){
+  .app{grid-template-rows:auto minmax(0,1fr)}
+  .top{flex-wrap:wrap;padding:8px 10px;gap:8px}
+  .search{flex:1 1 120px}
+  .modes{order:3;width:100%;margin:0}
+  .modes button{flex:1;padding:0 4px}
+  .modes button span{display:inline!important;font-size:12px}
+  .modes button i{display:none}
+  .reader{top:0;z-index:50}
+  #sCanvas{order:-1}
+}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;scroll-behavior:auto!important}}
+</style>
+</head>
+<body>
+<div class="app">
+  <header class="top">
+    <div class="logo">
+      <svg width="22" height="22" viewBox="0 0 22 22" aria-hidden="true">
+        <rect x=".5" y=".5" width="21" height="21" rx="5" fill="#101217" stroke="#2C3240"/>
+        <path d="M5 15.5 L11 6 L17 15.5" fill="none" stroke="#C8F542" stroke-width="1.6"/>
+        <circle cx="11" cy="6" r="2.1" fill="#C8F542"/>
+        <circle cx="5" cy="15.5" r="1.7" fill="#38BDF8"/>
+        <circle cx="17" cy="15.5" r="1.7" fill="#F97316"/>
+        <path d="M7.5 15.5h7" stroke="#646B78" stroke-width="1"/>
+      </svg>
+      <span>AllFirst<b>Discovery</b></span>
+      <span class="logo-badge">LAB v2.6</span>
+    </div>
+    <div class="date" id="date">
+      <button id="dPrev" title="Día anterior" aria-label="Día anterior">‹</button>
+      <button class="dl" id="dLabel" aria-haspopup="true">Hoy, 27 Nov 2026</button>
+      <button id="dNext" title="Día siguiente" aria-label="Día siguiente">›</button>
+      <div class="cal" id="cal"></div>
+    </div>
+    <button class="search" id="openK">
+      <svg width="14" height="14" viewBox="0 0 16 16" aria-hidden="true"><circle cx="7" cy="7" r="5" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M11 11l3.5 3.5" stroke="currentColor" stroke-width="1.5"/></svg>
+      <span>Buscar papers, autores, DOI o capítulos…</span>
+      <kbd>⌘K</kbd>
+    </button>
+    <nav class="modes" id="modes">
+      <button data-m="feed" class="on"><i>[01]</i><span>Daily Feed</span></button>
+      <button data-m="reader"><i>[02]</i><span>Deep Reader</span></button>
+      <button data-m="studio"><i>[03]</i><span>Research Studio</span></button>
+      <button data-m="repo"><i>[04]</i><span>Repositorio</span></button>
+    </nav>
+  </header>
+
+  <!-- VISTA 1: RADAR DIARIO -->
+  <section class="view on" id="feed">
+    <aside class="side scroll-y" id="side"></aside>
+    <main class="main scroll-y lab-grid">
+      <div class="fh">
+        <div>
+          <div class="eyebrow" id="fEyebrow">PUBLICACIONES INDEXADAS — 27 NOV 2026</div>
+          <h1 id="fTitle">Radar diario de alto impacto</h1>
+          <div class="stats" id="fStats"></div>
+          <div class="fld" style="margin:14px 0 0;max-width:560px"><input id="fq" type="search" placeholder="Busca tu tema en todas las fechas: p. ej. «glaciares», «cobre», «aprendizaje»…" aria-label="Buscar un tema" autocomplete="off"></div>
+        </div>
+        <div class="seg" id="layoutSeg"><button data-l="list" class="on">Lista</button><button data-l="grid">Grid</button></div>
+      </div>
+      <div class="cards" id="cards"></div>
+    </main>
+  </section>
+
+  <!-- VISTA 3: REPOSITORIO Y CONSTRUCTOR DE INVESTIGACIÓN -->
+  <section class="view" id="studio">
+    <aside class="col" id="sRepo" aria-label="Explorador del repositorio"></aside>
+    <main class="canvas scroll-y lab-grid" id="sCanvas"></main>
+    <aside class="col scroll-y" id="sInsp" aria-label="Asistente de investigación"></aside>
+  </section>
+<!-- VISTA 4: REPOSITORIO -->
+<section class="view" id="repoV" aria-label="Repositorio">
+  <aside class="rv-nav scroll-y" id="rvNav" aria-label="Carpetas"></aside>
+  <main class="rv-main">
+    <div class="rv-tool"><h2>Repositorio</h2><input id="rvSearch" type="search" placeholder="Buscar en el repositorio…" aria-label="Buscar en el repositorio" autocomplete="off"><button class="btn" id="rvNew2">＋ Carpeta</button><button class="btn pri" id="rvUp">⬆ Subir papers (PDF)</button></div>
+    <div class="rv-crumb" id="rvCrumb"></div>
+    <div class="rv-list" id="rvList"></div>
+  </main>
+  <aside class="rv-det scroll-y" id="rvDet" aria-label="Detalles"></aside>
+  <input type="file" id="upIn" accept="application/pdf,.pdf" multiple hidden>
+</section>
+</div>
+
+<!-- VISTA 2: VISOR DUAL PANTALLA COMPLETA -->
+<div class="reader" id="reader">
+  <div class="rtop">
+    <button class="btn" id="rBack">← Volver al Radar</button>
+    <div class="rt"><span class="badge" id="rJ"></span><strong id="rTitle"></strong></div>
+    <div class="seg lay" id="splitSeg">
+      <button data-s="1fr 1fr" class="on">50/50</button>
+      <button data-s="6.5fr 3.5fr">Enfoque Análisis</button>
+      <button data-s="3.5fr 6.5fr">Enfoque Paper</button>
+    </div>
+    <div class="seg" id="paperSeg">
+      <button data-p="light" class="on">Papel</button>
+      <button data-p="dark">Oscuro</button>
+    </div>
+    <button class="btn" id="rSave">+ Repositorio</button>
+    <button class="btn pri" id="rWrite" title="Ir a Research Studio">Escribir con esto →</button>
+  </div>
+  <div class="rprog"><i id="rProgBar"></i></div>
+  <div class="rgrid" id="rgrid">
+    <div class="lpane" id="lpane"></div>
+    <div class="rpane light" id="rpane"></div>
+  </div>
+</div>
+
+<!-- MENÚ CONTEXTUAL AL SUBRAYAR/SELECCIONAR -->
+<div class="pop" id="pop">
+  <div class="ph"><i id="popDot"></i><span id="popSec"></span></div>
+  <button data-a="left"><span>Ver respuesta analítica</span><span class="mono">←</span></button>
+  <button data-a="cite"><span>Copiar cita APA 7</span><span class="mono">⌘C</span></button>
+  <button data-a="save"><span>Guardar evidencia en Estudio</span><span class="mono">+</span></button>
+</div>
+
+<!-- MODALES -->
+<div class="modal" id="kModal"><div class="mbox"><input id="kIn" placeholder="Buscar papers, autores, áreas o capítulos…" autocomplete="off"><div class="kres" id="kRes"></div></div></div>
+<div class="modal" id="xModal">
+  <div class="mbox">
+    <div class="mh">
+      <h3 id="xTitle">Exportar investigación</h3>
+      <div style="display:flex;gap:6px">
+        <button class="btn" id="xDown">Descargar archivo</button>
+        <button class="btn pri" id="xCopy">Copiar</button>
+        <button class="btn" id="xClose">Cerrar</button>
+      </div>
+    </div>
+    <div class="mbody"><p id="xNote"></p><pre id="xPre"></pre></div>
+  </div>
+</div>
+<div class="toast" id="toast"></div>
+
+<script>
+{
+const $=(s,r=document)=>r.querySelector(s), $$=(s,r=document)=>[...r.querySelectorAll(s)];
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const cap=s=>s.charAt(0).toUpperCase()+s.slice(1);
+let TODAY='2026-11-27';
+const MON=['Ene','Feb','Mar','Abr','May','Jun','Jul','Ago','Sep','Oct','Nov','Dic'];
+
+const SEC={
+  title:{n:'Title & Authors',c:'#F43F5E'},
+  abs:{n:'Abstract',c:'#06B6D4'},
+  intro:{n:'Introduction',c:'#84CC16'},
+  res:{n:'Results & Figures',c:'#F97316'},
+  disc:{n:'Discussion',c:'#14B8A6'},
+  meth:{n:'Methods',c:'#EAB308'},
+  ref:{n:'References',c:'#EC4899'}
+};
+const ORDER=['title','abs','intro','res','disc','meth','ref'];
+const BAR=['abs','intro','res','meth','disc'];
+
+const P=[
+{id:'p1',j:'Nature Neuroscience',d:'2026-11-27',area:'Neurociencia',q:'Q1 Top 1%',t:'Atlas espaciotemporal de la sinaptogénesis cortical humana a resolución de célula única',a:['Lucía Arancibia','Tomás Ferrer','Mara Okafor','Sven Lindqvist'],inst:'Instituto de Neurociencia Integrativa, Valparaíso',sum:'Un atlas de 1,2 millones de núcleos muestra que la formación de sinapsis en la corteza prefrontal ocurre en dos olas separadas, y que la segunda depende de un módulo génico ausente en macacos.',ctx:'la sinaptogénesis cortical se ha descrito sobre todo en roedores y en muestras humanas post mortem aisladas',gap:'no existe un mapa continuo que vincule estados transcripcionales con la aparición de sinapsis funcionales en tejido humano',hyp:'la sinaptogénesis prefrontal humana ocurre en olas discretas gobernadas por programas génicos específicos de linaje',find:'la formación de sinapsis se organiza en dos olas (semanas gestacionales 22–26 y posnatal 8–12) y la segunda depende de un módulo de 41 genes ausente en macacos',n:'1,2 millones de núcleos de 38 donantes',m:'snRNA-seq, transcriptómica espacial y registro multielectrodo en cortes',st:[7,13,38,24,18]},
+{id:'p2',j:'Nature Biotechnology',d:'2026-11-27',area:'Biotecnología',q:'Q1 Top 1%',t:'Consorcios microbianos diseñados por aprendizaje profundo aceleran la biolixiviación de calcopirita',a:['Camila Vergara','Hiro Nakamura','Rafael Duarte'],inst:'Centro de Biominería Aplicada, Antofagasta',sum:'Un modelo generativo propone consorcios de 4–6 especies que elevan la recuperación de cobre un 37 % frente a cultivos nativos en columnas piloto de 2 m.',ctx:'la biolixiviación de calcopirita es lenta por la pasivación de la superficie mineral',gap:'el diseño de consorcios sigue siendo empírico y no se ha probado a escala piloto',hyp:'un modelo entrenado con metagenomas de pilas industriales puede predecir consorcios con mayor tasa de disolución',find:'los consorcios diseñados aumentan la recuperación de cobre un 37 % y reducen la pasivación medida por XPS',n:'412 metagenomas de 9 operaciones',m:'metagenómica shotgun, un modelo generativo de grafos y columnas de lixiviación instrumentadas',st:[6,12,34,30,18]},
+{id:'p3',j:'Science',d:'2026-11-27',area:'Clima',q:'Q1 Top 1%',t:'Diez años de interferometría radar revelan aceleración en glaciares de roca andinos',a:['Inés Rojas','Daniel Kowalczyk','Paula Méndez'],inst:'Laboratorio de Criósfera, Santiago',sum:'La velocidad media de 1.840 glaciares de roca entre 27° y 35° S aumentó un 62 % desde 2016, asociada al calentamiento del permafrost somero.',ctx:'los glaciares de roca almacenan reservas hídricas relevantes en los Andes semiáridos',gap:'su respuesta dinámica al calentamiento no se había medido a escala regional',hyp:'el calentamiento del permafrost somero acelera la reptación de los glaciares de roca',find:'la velocidad superficial media aumentó un 62 % y la aceleración se correlaciona con la temperatura del suelo a 2 m',n:'1.840 glaciares de roca',m:'InSAR de series temporales, sensores térmicos de borehole y modelos de reptación',st:[6,14,40,22,18]},
+{id:'p4',j:'The Lancet',d:'2026-11-27',area:'Medicina',q:'Q1 Top 1%',t:'Agonista dual oral AFD-201 frente a placebo en insuficiencia cardíaca con fracción preservada: ensayo aleatorizado',a:['Beatriz Salinas','Kwame Mensah','Elena Petrova','Jorge Aliaga'],inst:'Consorcio Cardiometabólico Multicéntrico',sum:'En 2.310 pacientes, el compuesto AFD-201 redujo el desenlace compuesto de hospitalización o muerte cardiovascular un 18 % a 24 meses.',ctx:'la insuficiencia cardíaca con fracción preservada tiene pocas terapias que reduzcan eventos',gap:'faltan ensayos con agonistas incretínicos orales y seguimiento prolongado',hyp:'el agonismo dual reduce eventos clínicos mediante pérdida de peso y efectos hemodinámicos',find:'AFD-201 redujo el desenlace compuesto un 18 % (HR 0,82) con buena tolerancia gastrointestinal',n:'2.310 pacientes de 140 centros',m:'un ensayo aleatorizado doble ciego controlado con placebo',st:[5,10,36,32,17]},
+{id:'p5',j:'IEEE TPAMI',d:'2026-11-27',area:'Inteligencia artificial',q:'Q1',t:'Atención dispersa con memoria jerárquica para segmentación de video de horizonte largo',a:['Wei Zhang','Ana Lucía Torres','Marc Dubois'],inst:'Grupo de Visión Computacional, Concepción',sum:'Una memoria jerárquica de tres niveles mantiene la consistencia de objetos en videos de 30 minutos con 4,1× menos memoria que los transformers densos.',ctx:'los modelos de segmentación de video pierden identidad de objetos en secuencias largas',gap:'las memorias densas escalan cuadráticamente y no son viables más allá de unos minutos',hyp:'una memoria jerárquica con atención dispersa conserva la identidad con coste sublineal',find:'el método mejora J&F en 6,3 puntos en secuencias de más de 10 minutos y usa 4,1× menos memoria',n:'4 benchmarks y 1.200 horas de video',m:'entrenamiento auto-supervisado, ablaciones y evaluación en benchmarks públicos',st:[5,11,42,28,14]},
+{id:'p6',j:'Cell',d:'2026-11-27',area:'Biología celular',q:'Q1 Top 1%',t:'Condensados de ARN coordinan la respuesta al estrés en mitocondrias de levadura',a:['Sofía Brandt','Nicolás Peña','Yuki Sato'],inst:'Departamento de Biología Celular, Montevideo',sum:'Condensados ribonucleoproteicos asociados a la membrana mitocondrial pausan la traducción local en segundos y la reanudan tras el estrés oxidativo.',ctx:'las mitocondrias responden al estrés regulando la importación de proteínas',gap:'se desconoce cómo se coordina la traducción local en la superficie mitocondrial',hyp:'condensados de ARN actúan como interruptores reversibles de la traducción local',find:'los condensados se forman en menos de 30 s y su disolución es necesaria para recuperar el potencial de membrana',n:'14 cepas mutantes y 3.000 células por condición',m:'microscopía de superresolución, ribosome profiling y optogenética',st:[6,12,40,26,16]},
+{id:'p7',j:'PNAS',d:'2026-11-27',area:'Ecología',q:'Q1',t:'Redes de polinización urbanas se reorganizan tras olas de calor extremo',a:['Martina Ruiz','Oliver Grant'],inst:'Centro de Ecología Urbana, Mendoza',sum:'Tras tres olas de calor, las redes perdieron el 23 % de sus interacciones, pero especialistas nocturnos compensaron parcialmente la pérdida.',ctx:'las ciudades concentran islas de calor que afectan a los polinizadores',gap:'faltan series temporales de redes completas antes y después de eventos extremos',hyp:'las olas de calor reorganizan las redes hacia interacciones nocturnas',find:'las redes perdieron el 23 % de interacciones y la anidación se redujo, con compensación nocturna parcial',n:'48 parcelas urbanas durante 5 temporadas',m:'muestreo estandarizado, metabarcoding de polen y análisis de redes',st:[7,15,36,24,18]},
+{id:'p8',j:'Nature',d:'2026-11-27',area:'Materiales',q:'Q1 Top 1%',t:'Electrolito sólido de haluro con conductividad iónica superior a 20 mS/cm a temperatura ambiente',a:['Hana Kim','Luis Echeverría','Priya Raman'],inst:'Instituto de Materiales para Energía, Lima',sum:'Un haluro de litio con desorden catiónico controlado alcanza 21 mS/cm y estabilidad frente a cátodos de alto voltaje durante 1.000 ciclos.',ctx:'los electrolitos sólidos prometen baterías más seguras',gap:'pocos combinan alta conductividad con estabilidad electroquímica amplia',hyp:'el desorden catiónico abre rutas de percolación para el litio sin degradar la estabilidad',find:'el material alcanza 21 mS/cm a 25 °C y retiene el 91 % de capacidad tras 1.000 ciclos',n:'36 composiciones sintetizadas',m:'síntesis mecanoquímica, difracción de neutrones y dinámica molecular',st:[5,10,44,28,13]},
+{id:'p9',j:'Science',d:'2026-11-26',area:'Física',q:'Q1 Top 1%',t:'Observación de un estado topológico de Floquet en una red óptica de átomos ultrafríos',a:['Anja Weber','Mateo Castro'],inst:'Laboratorio de Óptica Cuántica, Buenos Aires',sum:'La modulación periódica de una red hexagonal produce estados de borde quirales robustos frente al desorden, medidos directamente por imagen in situ.',ctx:'los sistemas forzados periódicamente pueden exhibir fases topológicas sin análogo estático',gap:'la observación directa de estados de borde en átomos neutros era limitada',hyp:'una modulación bien diseñada estabiliza estados de borde quirales',find:'se observan estados de borde quirales que persisten con desorden de hasta el 30 %',n:'2.400 realizaciones experimentales',m:'redes ópticas moduladas e imagen de alta resolución',st:[6,12,40,26,16]},
+{id:'p10',j:'NEJM',d:'2026-11-26',area:'Medicina',q:'Q1 Top 1%',t:'Terapia celular alogénica en lupus refractario: cohorte de fase 2',a:['Clara Hoffmann','Raúl Benítez','Aiko Mori'],inst:'Red de Inmunoterapia Clínica',sum:'El 71 % de 42 pacientes alcanzó remisión libre de corticoides a 12 meses, con síndrome de liberación de citocinas mayoritariamente leve.',ctx:'el lupus refractario carece de opciones duraderas',gap:'los productos autólogos son costosos y lentos de fabricar',hyp:'un producto alogénico estandarizado induce remisión comparable',find:'el 71 % alcanzó remisión sin corticoides a 12 meses',n:'42 pacientes',m:'un estudio de fase 2 abierto y multicéntrico',st:[5,10,38,30,17]},
+{id:'p11',j:'Nature',d:'2026-11-26',area:'Astrofísica',q:'Q1 Top 1%',t:'Espectro infrarrojo de un exoplaneta templado sugiere dióxido de azufre fotoquímico',a:['Grace Liu','Andrés Villalobos'],inst:'Observatorio de Atacama, Copiapó',sum:'La espectroscopía de tránsito detecta una banda a 4,05 µm compatible con SO₂ producido fotoquímicamente en una atmósfera rica en agua.',ctx:'la química fotoquímica es clave para interpretar atmósferas exoplanetarias',gap:'no se había detectado SO₂ en planetas templados de masa intermedia',hyp:'la fotoquímica produce SO₂ detectable incluso a temperaturas moderadas',find:'una banda a 4,05 µm con significancia de 4,8σ es compatible con SO₂ fotoquímico',n:'6 tránsitos observados',m:'espectroscopía de tránsito y modelos de recuperación atmosférica',st:[6,13,40,24,17]},
+{id:'p12',j:'Cell',d:'2026-11-26',area:'Inmunología',q:'Q1',t:'Inmunidad entrenada en progenitores hematopoyéticos tras vacunación',a:['Jonas Berg','Valentina Ortiz'],inst:'Instituto de Inmunología, Bogotá',sum:'Cambios epigenéticos en progenitores persisten 9 meses tras la vacunación y potencian la respuesta de monocitos a patógenos no relacionados.',ctx:'la inmunidad innata puede adquirir memoria funcional',gap:'no está claro dónde y cuánto persiste esa memoria en humanos',hyp:'la memoria reside en progenitores hematopoyéticos',find:'las marcas epigenéticas persisten 9 meses y aumentan la producción de citocinas un 2,3×',n:'64 voluntarios',m:'ATAC-seq de célula única y ensayos funcionales',st:[6,12,38,26,18]},
+{id:'p13',j:'Nature Climate Change',d:'2026-11-25',area:'Clima',q:'Q1 Top 1%',t:'El afloramiento costero del Pacífico Sur se intensifica con el calentamiento',a:['Rocío Fuentes','Ben Harris'],inst:'Centro Oceanográfico, Coquimbo',sum:'Cuatro décadas de datos y modelos indican que el afloramiento frente a Chile central se intensificó un 11 % por década durante la primavera austral.',ctx:'el afloramiento sostiene pesquerías de gran importancia',gap:'las tendencias regionales eran contradictorias entre conjuntos de datos',hyp:'el gradiente de presión tierra-mar intensifica los vientos favorables al afloramiento',find:'la intensidad aumentó un 11 % por década en primavera',n:'40 años de reanálisis y 12 modelos',m:'análisis de reanálisis, boyas y modelos acoplados',st:[6,14,38,24,18]},
+{id:'p14',j:'PNAS',d:'2026-11-25',area:'Neurociencia',q:'Q1',t:'Codificación predictiva en la corteza auditiva de aves canoras',a:['Elif Demir','Gonzalo Paredes'],inst:'Laboratorio de Neuroetología, Valdivia',sum:'Neuronas del campo L responden con mayor intensidad a sílabas inesperadas, y la señal de error disminuye a medida que el ave aprende su canto.',ctx:'la codificación predictiva propone que el cerebro compara predicciones con la entrada sensorial',gap:'faltan registros de poblaciones neuronales durante el aprendizaje vocal',hyp:'las señales de error de predicción disminuyen con el aprendizaje',find:'la respuesta a sílabas inesperadas fue 2,7× mayor y decayó con el aprendizaje',n:'22 aves y 3.100 neuronas',m:'registro con sondas de alta densidad y paradigmas de oddball',st:[6,13,38,25,18]}
+];
+
+const byId=id=>P.find(p=>p.id===id);
+const doi=p=>p.u||p.real?(p.doi||''):`10.5555/afd.${p.d.replace(/-/g,'')}.${p.id.slice(1).padStart(3,'0')}`;
+const norm=s=>String(s||'').normalize('NFD').replace(/[̀-ͯ]/g,'').toLowerCase();
+const yr=p=>p.u?(p.y||'s.f.'):p.d.slice(0,4);
+const first=p=>p.a&&p.a.length?surname(p.a[0]):'Autor';
+const surname=n=>n.split(' ').slice(-1)[0];
+const fmt=d=>{const [y,m,dd]=d.split('-');return `${+dd} ${MON[+m-1]} ${y}`};
+const addDay=(d,k)=>{const t=new Date(d+'T12:00:00Z');t.setUTCDate(t.getUTCDate()+k);return t.toISOString().slice(0,10)};
+const rng=seed=>{let a=0;for(const c of seed)a=(a*31+c.charCodeAt(0))>>>0;return()=>{a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}};
+
+/* ---------- Estado Persistente ---------- */
+const S={
+  date:TODAY,mode:'feed',fj:new Set(),fa:new Set(),fq:'all',layout:'list',
+  repo:['p1','p2','p5','p14'],
+  tags:{p1:'Tesis',p2:'Biominería',p5:'Tesis',p14:'Tesis'},
+  folders:['Tesis','Revisión','Biominería','Sin carpeta'],
+  ex:[],studio:{},style:'APA',open:{c1:true},act:'c1',cur:null,
+  proj:'Tesis de magíster — Olas de sinaptogénesis y modelos predictivos del aprendizaje',
+  up:[],saved:{},started:false,draft:{tema:'',preg:'',obj:''},q2:''
+};
+S.ex=[
+  {id:'e1',pid:'p1',sec:'res',text:'La formación de sinapsis se organiza en dos olas; la segunda depende de un módulo de 41 genes ausente en macacos.'},
+  {id:'e2',pid:'p14',sec:'res',text:'La respuesta a sílabas inesperadas fue 2,7× mayor y decayó con el aprendizaje.'},
+  {id:'e3',pid:'p5',sec:'meth',text:'Memoria jerárquica de tres niveles con atención dispersa; coste de memoria sublineal.'}
+];
+S.studio={
+  'c0.0':'Universidad de Atacama · Magíster en Ciencias · Copiapó, 2026',
+  'c1.0':'La formación de sinapsis en la corteza humana es un proceso prolongado cuyo calendario condiciona la maduración cognitiva. Atlas recientes de célula única describen olas discretas de sinaptogénesis en la corteza prefrontal [@p1].',
+  'c1.1':'Aún no se sabe si los programas génicos tardíos identificados en la corteza prefrontal se conservan en otras áreas asociativas, ni cómo se relacionan con el aprendizaje.',
+  'c1.3':'¿Existen olas de sinaptogénesis análogas en la corteza temporal? ¿Qué módulos génicos las regulan?',
+  'c2.0':'La codificación predictiva se ha documentado en la corteza auditiva de aves canoras [@p14], y los modelos de memoria jerárquica en visión computacional ofrecen analogías formales útiles [@p5].',
+  'c3.0':'Diseño cuantitativo, de nivel explicativo y enfoque comparativo transversal.'
+};
+const SAMPLE={};
+try{
+  const sv=JSON.parse(localStorage.getItem('afd-v2')||'null');S.hadSaved=!!sv;
+  SAMPLE.studio=JSON.parse(JSON.stringify(S.studio));SAMPLE.proj=S.proj;
+  if(sv){['repo','tags','folders','ex','studio','style','proj','up','started','saved'].forEach(k=>{if(sv[k]!==undefined)S[k]=sv[k]})}
+}catch(e){}
+const save=()=>{try{S.repo.forEach(id=>{const p=byId(id);if(p&&p.real)S.saved[id]=slimPaper(p)});Object.keys(S.saved).forEach(id=>{if(!S.repo.includes(id))delete S.saved[id]});localStorage.setItem('afd-v2',JSON.stringify({saved:S.saved,repo:S.repo,tags:S.tags,folders:S.folders,ex:S.ex,studio:S.studio,style:S.style,proj:S.proj,up:S.up,started:S.started}))}catch(e){}};
+const toast=m=>{const t=$('#toast');t.textContent=m;t.classList.add('on');clearTimeout(toast.h);toast.h=setTimeout(()=>t.classList.remove('on'),2000)};
+
+/* ---------- Fecha & Calendario ---------- */
+function renderDate(){
+  $('#dLabel').textContent=(S.date===TODAY?'Hoy, ':'')+fmt(S.date);
+  if(LIVE)ensureCal(S.date.slice(0,7));
+  const [y,m]=S.date.split('-').map(Number);
+  const first=new Date(Date.UTC(y,m-1,1)),days=new Date(Date.UTC(y,m,0)).getUTCDate();
+  const off=(first.getUTCDay()+6)%7;
+  let g=['L','M','X','J','V','S','D'].map(d=>`<span>${d}</span>`).join('')+'<span></span>'.repeat(off);
+  for(let i=1;i<=days;i++){
+    const ds=`${y}-${String(m).padStart(2,'0')}-${String(i).padStart(2,'0')}`;
+    const has=LIVE?(S.cal[ds]>0):P.some(p=>p.d===ds&&!p.u);
+    g+=`<button data-d="${ds}" class="${has?'has':''} ${ds===S.date?'sel':''}">${i}</button>`;
+  }
+  $('#cal').innerHTML=`<div class="cal-h"><button class="btn sm" data-mo="-1">‹</button><span>${MON[m-1]} ${y}</span><button class="btn sm" data-mo="1">›</button></div><div class="cal-g">${g}</div>`;
+}
+function setDate(d){S.date=d;S.fj.clear();renderDate();if(S.mode==='reader')setMode('feed');else renderFeed()}
+$('#dPrev').onclick=()=>setDate(addDay(S.date,-1));
+$('#dNext').onclick=()=>setDate(addDay(S.date,1));
+$('#dLabel').onclick=e=>{e.stopPropagation();$('#cal').classList.toggle('on')};
+$('#cal').onclick=e=>{
+  e.stopPropagation();const b=e.target.closest('button');if(!b)return;
+  if(b.dataset.d){setDate(b.dataset.d);$('#cal').classList.remove('on')}
+  if(b.dataset.mo){const [y,m]=S.date.split('-').map(Number);const t=new Date(Date.UTC(y,m-1+(+b.dataset.mo),1));S.date=t.toISOString().slice(0,10);renderDate();renderFeed()}
+};
+document.addEventListener('click',()=>$('#cal').classList.remove('on'));
+
+/* ---------- VISTA 1: DAILY FEED ---------- */
+const dayPapers=()=>P.filter(p=>p.d===S.date&&!p.u);
+const searchPapers=()=>{const w=norm(S.q2).split(/\s+/).filter(Boolean);return P.filter(p=>!p.u&&w.every(x=>norm(p.t+' '+p.sum+' '+p.area+' '+p.a.join(' ')+' '+p.j+' '+p.find).includes(x)))};
+function filtered(){return (S.q2.trim()?searchPapers():dayPapers()).filter(p=>(!S.fj.size||S.fj.has(p.j))&&(!S.fa.size||S.fa.has(p.area))&&(S.fq==='all'||(S.fq==='top'?p.q==='Q1 Top 1%':p.q.startsWith('Q1'))))}
+function renderSide(){
+  const dp=dayPapers();
+  const js=[...new Set(P.filter(p=>!p.u).map(p=>p.j))].sort();
+  const as=[...new Set(P.filter(p=>!p.u).map(p=>p.area))].sort();
+  const dates=[0,1,2,3].map(k=>addDay(TODAY,-k));
+  const hasFilter=S.fj.size||S.fa.size||S.fq!=='all';
+  $('#side').innerHTML=`
+    <h4>Fecha de indexación</h4>
+    ${dates.map((d,k)=>`<button class="row ${d===S.date?'on':''}" data-date="${d}">${k===0?'Hoy · '+fmt(d):k===1?'Ayer · '+fmt(d):fmt(d)}<span class="ct">${P.filter(p=>p.d===d&&!p.u).length}</span></button>`).join('')}
+    <h4>Revistas de alto impacto ${hasFilter?'<button id="clrF">Limpiar</button>':''}</h4>
+    ${js.map(j=>{const c=dp.filter(p=>p.j===j).length;return `<button class="row ${S.fj.has(j)?'on':''}" data-j="${esc(j)}" ${c?'':'style="opacity:.4"'}><span class="chk"></span>${esc(j)}<span class="ct">${String(c).padStart(2,'0')}</span></button>`}).join('')}
+    <h4>Área disciplinaria</h4>
+    <div class="chips">${as.map(a=>`<button class="chip ${S.fa.has(a)?'on':''}" data-a="${esc(a)}">${esc(a)}</button>`).join('')}</div>
+    <h4>Factor de impacto</h4>
+    ${[['all','Todos los cuartiles'],['q1','Q1'],['top','Q1 Top 1%']].map(([k,l])=>`<button class="row ${S.fq===k?'on':''}" data-q="${k}"><span class="chk" style="border-radius:50%"></span>${l}</button>`).join('')}
+    <button class="repo-cta" id="toRepo"><span>Repositorio curado</span><span class="mono">${S.repo.length} papers →</span></button>
+  `;
+}
+$('#side').onclick=e=>{
+  const b=e.target.closest('button');if(!b)return;
+  if(b.id==='clrF'){S.fj.clear();S.fa.clear();S.fq='all';return renderFeed()}
+  if(b.dataset.date)return setDate(b.dataset.date);
+  if(b.dataset.j){S.fj.has(b.dataset.j)?S.fj.delete(b.dataset.j):S.fj.add(b.dataset.j)}
+  else if(b.dataset.a){S.fa.has(b.dataset.a)?S.fa.delete(b.dataset.a):S.fa.add(b.dataset.a)}
+  else if(b.dataset.q)S.fq=b.dataset.q;
+  else if(b.id==='toRepo')return setMode('studio');
+  renderFeed();
+};
+function sbar(p){
+  return `<div class="anat-wrap">
+    <div class="sbar" aria-hidden="true">${BAR.map((k,i)=>`<i style="flex:${p.st[i]};background:${SEC[k].c}" title="${SEC[k].n} ${p.st[i]}%"></i>`).join('')}</div>
+    <div class="sleg">${BAR.map((k,i)=>`<span><i style="background:${SEC[k].c}"></i>${SEC[k].n.split(' ')[0]} ${p.st[i]}%</span>`).join('')}</div>
+  </div>`;
+}
+function renderFeed(){
+  if(LIVE)return renderFeedLive();
+  renderSide();
+  const f=filtered(),dp=dayPapers();
+  $('#fEyebrow').textContent=S.q2.trim()?`RESULTADOS PARA «${S.q2.trim().toUpperCase()}» — TODAS LAS FECHAS`:'PUBLICACIONES INDEXADAS — '+fmt(S.date).toUpperCase();
+  const q1j=new Set(dp.filter(p=>p.q.startsWith('Q1')).map(p=>p.j)).size;
+  $('#fStats').innerHTML=`<b>${dp.length}</b> papers indexados · <b>${q1j}</b> revistas Q1 · <b>${dp.filter(p=>p.q==='Q1 Top 1%').length}</b> Top 1% · mostrando <b>${f.length}</b>`;
+  $('#cards').className='cards'+(S.layout==='grid'?' grid':'');
+  $('#cards').innerHTML=f.length?f.map(p=>{
+    const inR=S.repo.includes(p.id);
+    return `<article class="card" data-id="${p.id}">
+      <div class="meta"><span class="jb">${esc(p.j)}</span><span>${fmt(p.d)}</span><span>doi:${doi(p)}</span><span class="qb">${p.q}</span></div>
+      <h3 data-open>${esc(p.t)}</h3>
+      <p class="au">${esc(p.a.slice(0,3).join(', '))}${p.a.length>3?' et al.':''} · <span>${esc(p.inst)}</span></p>
+      ${sbar(p)}
+      <p class="sum">${esc(p.sum)}</p>
+      <div class="acts">
+        <button class="btn pri" data-open>Analizar en pantalla dividida</button>
+        <button class="btn ${inR?'on':''}" data-save>${inR?'✓ En repositorio':'+ Repositorio'}</button>
+        <span class="area">${esc(p.area)}</span>
+      </div>
+    </article>`;
+  }).join(''):`<div class="empty">${dp.length?'Ningún paper coincide con los filtros seleccionados.':'No hay publicaciones indexadas para '+fmt(S.date)+'.'}<br><br><button class="btn pri" id="goToday">${dp.length?'Restablecer filtros':'Volver a hoy, 27 Nov'}</button></div>`;
+  const gt=$('#goToday');if(gt)gt.onclick=()=>{S.fj.clear();S.fa.clear();S.fq='all';dp.length?renderFeed():setDate(TODAY)};
+}
+$('#cards').onclick=e=>{
+  const c=e.target.closest('.card');if(!c)return;const id=c.dataset.id;
+  if(e.target.closest('[data-open]'))openReader(id);
+  else if(e.target.closest('[data-save]')){toggleRepo(id);LIVE?updCardSave(c,id):renderFeed()}
+};
+$('#layoutSeg').onclick=e=>{
+  const b=e.target.closest('button');if(!b)return;
+  S.layout=b.dataset.l;$$('#layoutSeg button').forEach(x=>x.classList.toggle('on',x===b));renderFeed();
+};
+function toggleRepo(id){
+  const i=S.repo.indexOf(id);
+  if(i>=0){S.repo.splice(i,1);toast('Paper eliminado del repositorio')}
+  else{S.repo.push(id);S.tags[id]=S.tags[id]||'Sin carpeta';toast('Paper guardado en el repositorio')}
+  save();
+}
+
+/* ---------- Figuras Científicas Vectoriales ---------- */
+function figSVG(seed,kind){
+  const r=rng(seed),W=320,H=150,pad=18;
+  let s=`<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Figura científica"><path d="M${pad} ${pad-6}V${H-pad}H${W-6}" fill="none" stroke="#646B78" stroke-width="1"/>`;
+  if(kind==='bar'){
+    const n=6,bw=(W-pad-20)/n/2.6;
+    for(let i=0;i<n;i++){
+      const x=pad+12+i*(W-pad-20)/n;const a=28+r()*48,b=a+16+r()*46;
+      s+=`<rect x="${x}" y="${H-pad-a}" width="${bw}" height="${a}" fill="#646B78"/><rect x="${x+bw+2}" y="${H-pad-b}" width="${bw}" height="${b}" fill="#F97316"/>`;
+    }
+  }else{
+    const pts=(o)=>Array.from({length:14},(_,i)=>{
+      const x=pad+6+i*(W-pad-16)/13;
+      const y=H-pad-10-(o?(Math.sin(i/2.2)*24+40+i*3.2):(i*2.4+18))-r()*8;
+      return `${x.toFixed(1)},${y.toFixed(1)}`;
+    }).join(' ');
+    s+=`<polyline points="${pts(0)}" fill="none" stroke="#646B78" stroke-width="1.6"/><polyline points="${pts(1)}" fill="none" stroke="#F97316" stroke-width="2.2"/>`;
+  }
+  return s+'</svg>';
+}
+const REFT=['Marco conceptual de','Revisión sistemática sobre','Evidencia previa en','Modelos cuantitativos de','Heterogeneidad interindividual en','Protocolos estandarizados para','Herramientas computacionales para','Validación independiente en'];
+const SUR=['Albornoz','Bianchi','Castañeda','Dalton','Esposito','Fujita','Gallardo','Haas','Iturra','Jansen','Kaur','Larraín'];
+function refs(p){
+  const r=rng(p.id+'r');
+  return REFT.map((t,i)=>({
+    au:`${SUR[Math.floor(r()*SUR.length)]} ${'ABCDEFGHJKLMR'[Math.floor(r()*13)]}. et al.`,
+    t:`${t} ${p.area.toLowerCase()}`,
+    y:2016+Math.floor(r()*10),
+    j:P[Math.floor(r()*14)].j,
+    role:i<5?'Temática':'Metodológica'
+  }));
+}
+
+/* ---------- VISTA 2: DEEP READER ---------- */
+function buildDoc(p){
+  const r=rng(p.id),qc=(88+r()*10).toFixed(1),d=(0.4+r()*0.6).toFixed(2),R=refs(p);
+  const H=(k,i,inner,tag='p',cls='')=>`<${tag} class="hl ${cls}" id="r-${k}-${i}" data-sec="${k}" style="--c:${SEC[k].c}">${inner}</${tag}>`;
+  const tab=[
+    ['Métrica','Control','Estudio','Δ'],
+    ['Primaria',(40+r()*20).toFixed(1),(60+r()*25).toFixed(1),'+'+(15+r()*20).toFixed(1)+'%'],
+    ['Secundaria',(1+r()).toFixed(2),(1.6+r()).toFixed(2),'+'+(20+r()*30).toFixed(0)+'%'],
+    ['Variabilidad (DE)',(8+r()*4).toFixed(1),(6+r()*3).toFixed(1),'−'+(10+r()*15).toFixed(0)+'%'],
+    ['n',Math.round(200+r()*800),Math.round(200+r()*800),'—']
+  ];
+  const figs=[
+    {k:'line',l:`Fig. 1 | Trayectoria de la variable principal en ${p.n}. Línea naranja: condición experimental; gris: control.`},
+    {k:'bar',l:`Fig. 2 | Validación independiente por subgrupo en seis estratos predefinidos.`}
+  ];
+  const right=`<div class="doc">
+    ${H('title',0,`<div class="dmeta">${esc(p.j)} · ${fmt(p.d)} · doi:${doi(p)} · Original Research</div><h1>${esc(p.t)}</h1><p class="auth">${esc(p.a.join(', '))}</p><p class="inst">${esc(p.inst)}</p>`,'header')}
+    <h2 style="--c:${SEC.abs.c}">Abstract</h2>
+    ${H('abs',0,`${esc(cap(p.ctx))}. Sin embargo, ${esc(p.gap)}. Aquí analizamos ${esc(p.n)} mediante ${esc(p.m)}. Encontramos que ${esc(p.find)}. Estos resultados ofrecen un marco cuantitativo para estudios comparativos y aplicaciones traslacionales.`)}
+    <h2 style="--c:${SEC.intro.c}">Introduction</h2>
+    ${H('intro',0,`${esc(cap(p.ctx))}, y este conocimiento ha permitido establecer principios generales del campo<sup>1–3</sup>. Los avances metodológicos recientes han ampliado la escala y la resolución con que pueden abordarse estas preguntas<sup>4</sup>.`)}
+    ${H('intro',1,`No obstante, ${esc(p.gap)}<sup>4,5</sup>. Esta brecha limita la capacidad de predecir el comportamiento del sistema fuera de las condiciones ya caracterizadas y dificulta comparar resultados entre laboratorios.`)}
+    ${H('intro',2,`Planteamos la hipótesis de que ${esc(p.hyp)}. Para ponerla a prueba, combinamos ${esc(p.m)} en ${esc(p.n)}.`)}
+    <h2 style="--c:${SEC.res.c}">Results</h2>
+    ${H('res',0,`Primero caracterizamos ${esc(p.n)}. El control de calidad retuvo el ${qc} % de las muestras, sin sesgos detectables por lote o centro (Fig. 1; Tabla S1).`)}
+    ${H('res',1,`${figSVG(p.id+'a',figs[0].k)}<figcaption>${esc(figs[0].l)}</figcaption>`,'figure','dfig')}
+    ${H('res',2,`El análisis principal demostró que ${esc(p.find)} (Fig. 1; P &lt; 0,001, modelo mixto con efecto aleatorio por centro). La Tabla 1 resume las métricas primarias y secundarias.`)}
+    ${H('res',3,`<table class="dtab"><caption class="dmeta" style="text-align:left;padding-bottom:6px">Tabla 1 | Métricas principales por condición</caption><tr>${tab[0].map(c=>`<th>${c}</th>`).join('')}</tr>${tab.slice(1).map(rw=>`<tr>${rw.map(c=>`<td>${c}</td>`).join('')}</tr>`).join('')}</table>`,'div','dfig')}
+    ${H('res',4,`El efecto se mantuvo en una cohorte de validación independiente (Fig. 2; datos suplementarios S3–S5), con un tamaño de efecto d = ${d} y sin heterogeneidad significativa entre subgrupos.`)}
+    ${H('res',5,`${figSVG(p.id+'b',figs[1].k)}<figcaption>${esc(figs[1].l)}</figcaption>`,'figure','dfig')}
+    <h2 style="--c:${SEC.disc.c}">Discussion</h2>
+    ${H('disc',0,`Nuestros datos indican que ${esc(p.find)}. Esto amplía observaciones previas<sup>2,6</sup> y contrasta con trabajos que, con métodos de menor resolución, no encontraron un efecto comparable<sup>5</sup>.`)}
+    ${H('disc',1,`Desde el punto de vista teórico, el hallazgo respalda que ${esc(p.hyp)}. En lo práctico, ofrece una referencia cuantitativa para diseñar intervenciones y estudios de seguimiento.`)}
+    ${H('disc',2,`Entre las limitaciones se cuentan el tamaño de algunos subgrupos y la cobertura geográfica de las muestras. Estudios futuros deberían evaluar si el efecto se generaliza a otras poblaciones y condiciones.`)}
+    <h2 style="--c:${SEC.meth.c}">Methods</h2>
+    ${H('meth',0,`<b>Diseño y muestras.</b> Se incluyeron ${esc(p.n)} según criterios predefinidos y registrados antes del análisis. Se excluyeron muestras con datos incompletos en la variable primaria.`)}
+    ${H('meth',1,`<b>Adquisición de datos.</b> Se emplearon ${esc(p.m)}, con calibración diaria y controles internos en cada lote.`)}
+    ${H('meth',2,`<b>Procesamiento.</b> Los datos brutos se procesaron con un pipeline versionado; los umbrales de control de calidad se fijaron a priori y se aplicaron de forma ciega a la condición.`)}
+    ${H('meth',3,`<b>Estadística.</b> Modelos lineales mixtos con efecto aleatorio por centro o lote; corrección de Benjamini-Hochberg para comparaciones múltiples; α = 0,05 bilateral.`)}
+    <h2 style="--c:${SEC.ref.c}">References</h2>
+    ${H('ref',0,`<ol class="refs">${R.map(x=>`<li>${esc(x.au)} ${esc(x.t)}. <i>${esc(x.j)}</i> (${x.y}).</li>`).join('')}</ol>`,'div')}
+  </div>`;
+
+  const J=(id,l)=>`<button class="jump" data-jump="r-${id}">${l}</button>`;
+  const L={
+    title:`<dl><div class="kv"><dt>Propone</dt><dd>${esc(cap(p.find))}.</dd></div><div class="kv"><dt>Autores</dt><dd>${esc(p.a.join(', '))} — ${esc(p.inst)}.</dd></div><div class="kv"><dt>Publicación</dt><dd><span class="badge">${esc(p.j)}</span> <span class="qb">${p.q}</span> <span class="mono">doi:${doi(p)}</span></dd></div></dl>`,
+    abs:`<dl><div class="kv"><dt>Hallazgo central</dt><dd>${esc(cap(p.find))}. ${J('abs-0','↗ ver en paper')}</dd></div><div class="kv"><dt>Muestra</dt><dd>${esc(p.n)}</dd></div><div class="kv"><dt>Enfoque</dt><dd>${esc(cap(p.m))}.</dd></div></dl>`,
+    intro:`<dl><div class="kv"><dt>Estado actual</dt><dd>${esc(cap(p.ctx))}. ${J('intro-0','↗ §1')}</dd></div><div class="kv"><dt>Brecha</dt><dd>${esc(cap(p.gap))}. ${J('intro-1','↗ §2')}</dd></div><div class="kv"><dt>Fundamento</dt><dd>Refs. 1–3 (marco temático) y Refs. 4–5 (brecha metodológica). ${J('ref-0','↗ referencias')}</dd></div><div class="kv"><dt>Hipótesis</dt><dd>${esc(cap(p.hyp))}. ${J('intro-2','↗ §3')}</dd></div></dl>`,
+    res:`<p style="margin:0 0 8px">Resultado principal: ${esc(p.find)}; control de calidad ${qc} %; tamaño de efecto d = ${d}. ${J('res-2','↗ ver párrafo')}</p>
+      <div class="figs">
+        <button class="fthumb" data-jump="r-res-1">${figSVG(p.id+'a','line')}<b>FIG. 1 · TRAYECTORIA</b><small>Separación sostenida respecto al control desde el primer tercio.</small></button>
+        <button class="fthumb" data-jump="r-res-5">${figSVG(p.id+'b','bar')}<b>FIG. 2 · VALIDACIÓN</b><small>Replicación consistente en los seis estratos predefinidos.</small></button>
+      </div>
+      <dl><div class="kv"><dt>Tabla 1</dt><dd>La métrica primaria mejora ${tab[1][3]} y la variabilidad baja ${tab[3][3]}. ${J('res-3','↗ tabla')}</dd></div><div class="kv"><dt>Suplementarios</dt><dd>Tabla S1 (QC) y datasets S3–S5 (validación).</dd></div></dl>`,
+    disc:`<dl><div class="kv"><dt>Contraste</dt><dd>Amplía refs. 2 y 6; discrepa de ref. 5 por mayor resolución experimental. ${J('disc-0','↗')}</dd></div><div class="kv"><dt>Implicaciones</dt><dd>Teóricas: confirma que ${esc(p.hyp)}. Prácticas: guía cuantitativa para nuevos diseños. ${J('disc-1','↗')}</dd></div><div class="kv"><dt>Nuevas hipótesis</dt><dd>¿Se generaliza el efecto a otras cohortes? ¿Qué mecanismo media la diferencia entre subgrupos? ${J('disc-2','↗')}</dd></div></dl>`,
+    meth:`<ol class="steps">
+      <li><span><b>Muestra:</b> ${esc(p.n)} con criterios predefinidos. ${J('meth-0','↗')}</span></li>
+      <li><span><b>Adquisición:</b> ${esc(p.m)}; calibración diaria. ${J('meth-1','↗')}</span></li>
+      <li><span><b>Procesamiento:</b> pipeline versionado y control ciego. ${J('meth-2','↗')}</span></li>
+      <li><span><b>Estadística:</b> modelos mixtos, corrección BH, α = 0,05. ${J('meth-3','↗')}</span></li>
+    </ol><div class="ck"><span class="badge" style="color:var(--acc)">✓ Datos públicos</span><span class="badge" style="color:var(--acc)">✓ Código reproducible</span><span class="badge">✓ Criterios a priori</span></div>`,
+    ref:refMap(p,R)
+  };
+  return {right,L};
+}
+
+function refMap(p,R){
+  const W=360,H=166,cx=W/2,cy=H/2;
+  let s=`<svg class="refmap" viewBox="0 0 ${W} ${H}" role="img" aria-label="Grafo de citas">`;
+  R.forEach((x,i)=>{
+    const a=i/R.length*Math.PI*2-Math.PI/2,rx=cx+Math.cos(a)*140,ry=cy+Math.sin(a)*60;
+    const c=x.role==='Temática'?'#EC4899':'#38BDF8';
+    s+=`<line x1="${cx}" y1="${cy}" x2="${rx}" y2="${ry}" stroke="${c}" stroke-opacity=".4"/><circle cx="${rx}" cy="${ry}" r="9" fill="#101217" stroke="${c}"/><text x="${rx}" y="${ry+3.5}" text-anchor="middle" font-size="9" font-family="Libre Franklin" fill="#ECEEF2">${i+1}</text>`;
+  });
+  s+=`<circle cx="${cx}" cy="${cy}" r="14" fill="#C8F542"/><text x="${cx}" y="${cy+3.5}" text-anchor="middle" font-size="9" font-weight="700" font-family="Libre Franklin" fill="#090A0D">★</text></svg>`;
+  return s+`<div class="ck" style="margin:4px 0 8px"><span class="badge" style="color:#EC4899">● Base Temática</span><span class="badge" style="color:#38BDF8">● Base Metodológica</span></div><ul class="reflist">${R.map((x,i)=>`<li><span class="badge">${i+1}</span><span>${esc(x.au)} ${esc(x.t)}. <i>${esc(x.j)}</i>, ${x.y}.</span><span class="badge" style="margin-left:auto;color:${x.role==='Temática'?'#EC4899':'#38BDF8'}">${x.role}</span></li>`).join('')}</ul>`;
+}
+
+let robs=null;
+function openReader(id){
+  if(LIVE&&/^W\d+$/i.test(id))return openReaderLive(id);
+  const p=byId(id)||P[0];S.cur=p.id;const D=buildDoc(p);
+  $('#rJ').textContent=p.j;$('#rTitle').textContent=p.t;updSave();
+  $('#lpane').innerHTML=`
+    <div class="lnav">${ORDER.map(k=>`<button data-k="${k}" style="--c:${SEC[k].c}"><i></i>${SEC[k].n}</button>`).join('')}</div>
+    <div class="blocks">${ORDER.map((k,i)=>`
+      <section class="blk" id="l-${k}" data-k="${k}" style="--c:${SEC[k].c}">
+        <div class="blk-h"><span class="n">0${i+1}</span><h3>${SEC[k].n}</h3><button class="btn sm" data-goto="${k}">Ir al texto ↗</button><span class="car">▾</span></div>
+        <div class="blk-b">${D.L[k]}<div class="blk-f"><button class="btn sm" data-ex="${k}">+ Enviar extracto al Repositorio</button></div></div>
+      </section>`).join('')}
+    </div>`;
+  $('#rpane').innerHTML=D.right;$('#rpane').scrollTop=0;$('#lpane').scrollTop=0;$('#rProgBar').style.width='0%';
+  $('#reader').classList.add('on');S.mode='reader';markModes();location.hash='reader';
+  if(robs)robs.disconnect();
+  robs=new IntersectionObserver(es=>{es.forEach(en=>{if(en.isIntersecting)activeSec(en.target.dataset.sec)})},{root:$('#rpane'),rootMargin:'-25% 0px -65% 0px'});
+  $$('#rpane .hl').forEach(el=>robs.observe(el));
+  activeSec('title');
+}
+function activeSec(k){$$('#lpane .lnav button').forEach(b=>b.classList.toggle('on',b.dataset.k===k));$$('#lpane .blk').forEach(b=>b.classList.toggle('act',b.dataset.k===k))}
+function flash(els){els.forEach(el=>{el.classList.add('flash');setTimeout(()=>el.classList.remove('flash'),1300)})}
+function gotoRight(k){const els=$$(`#rpane [data-sec="${k}"]`);if(!els.length)return;els[0].scrollIntoView({behavior:'smooth',block:'start'});flash(els)}
+function gotoId(id){const el=document.getElementById(id);if(!el)return;el.scrollIntoView({behavior:'smooth',block:'center'});flash([el])}
+
+/* Hover sincronizado izquierda -> derecha */
+$('#lpane').addEventListener('mouseover',e=>{
+  const blk=e.target.closest('.blk');
+  $$('#rpane .hl.pre').forEach(el=>el.classList.remove('pre'));
+  if(blk)$$(`#rpane [data-sec="${blk.dataset.k}"]`).forEach(el=>el.classList.add('pre'));
+});
+$('#lpane').addEventListener('mouseleave',()=>$$('#rpane .hl.pre').forEach(el=>el.classList.remove('pre')));
+
+$('#lpane').onclick=e=>{
+  const nb=e.target.closest('.lnav button');if(nb){const k=nb.dataset.k;const b=$('#l-'+k);b.classList.remove('closed');b.scrollIntoView({behavior:'smooth',block:'start'});gotoRight(k);return}
+  const j=e.target.closest('[data-jump]');if(j){gotoId(j.dataset.jump);return}
+  const g=e.target.closest('[data-goto]');if(g){gotoRight(g.dataset.goto);return}
+  const x=e.target.closest('[data-ex]');if(x){
+    const k=x.dataset.ex;const p=byId(S.cur);
+    const txt=($('#l-'+k+' .blk-b').innerText||'').split('\n').filter(s=>s.trim().length>28)[0]||p.find;
+    addEx(p.id,k,txt.replace(/↗.*$/,'').trim());return;
+  }
+  const h=e.target.closest('.blk-h');if(h){const b=h.parentElement;b.classList.toggle('closed');if(!b.classList.contains('closed'))gotoRight(b.dataset.k)}
+};
+
+function addEx(pid,sec,text){
+  S.ex.unshift({id:'e'+Date.now(),pid,sec,text:text.slice(0,280)});
+  if(!S.repo.includes(pid)){S.repo.push(pid);S.tags[pid]=S.tags[pid]||'Sin carpeta'}
+  save();updSave();toast('Extracto guardado · úsalo en Research Studio con «＋ Usar evidencia»');
+}
+
+/* Popover por clic o selección de texto en el paper */
+let popT=null,selText='';
+function showPop(x,y,hlEl,customTxt=''){
+  popT=hlEl;selText=customTxt;
+  const k=hlEl.dataset.sec;
+  $('#popDot').style.background=SEC[k].c;
+  $('#popSec').textContent=SEC[k].n.toUpperCase()+(customTxt?' · SELECCIÓN':'');
+  const pop=$('#pop');pop.classList.add('on');
+  pop.style.left=Math.min(x+8,innerWidth-pop.offsetWidth-10)+'px';
+  pop.style.top=Math.min(y+8,innerHeight-pop.offsetHeight-10)+'px';
+}
+$('#rpane').addEventListener('mouseup',e=>{
+  const sel=window.getSelection();
+  const st=sel?sel.toString().trim():'';
+  const h=e.target.closest('.hl');
+  if(st.length>12&&h){e.stopPropagation();showPop(e.clientX,e.clientY,h,st)}
+});
+$('#rpane').onclick=e=>{
+  if(window.getSelection()?.toString().trim().length>12)return;
+  const h=e.target.closest('.hl');if(!h)return;
+  e.stopPropagation();showPop(e.clientX,e.clientY,h,'');
+};
+$('#rpane').addEventListener('scroll',()=>{
+  $('#pop').classList.remove('on');
+  const el=$('#rpane');
+  const pct=el.scrollHeight>el.clientHeight?Math.min(100,Math.round(el.scrollTop/(el.scrollHeight-el.clientHeight)*100)):0;
+  $('#rProgBar').style.width=pct+'%';
+});
+document.addEventListener('click',e=>{if(!e.target.closest('#pop'))$('#pop').classList.remove('on')});
+
+const citeAPA=p=>`${p.a.map(n=>{const s=n.split(' ');return `${s.slice(-1)[0]}, ${s[0][0]}.`}).join(', ')} (${p.d.slice(0,4)}). ${p.t}. ${p.j}. https://doi.org/${doi(p)}`;
+$('#pop').onclick=e=>{
+  const b=e.target.closest('button');if(!b||!popT)return;
+  const k=popT.dataset.sec,p=byId(S.cur);
+  const rawTxt=selText||(popT.innerText||popT.textContent).trim();
+  if(b.dataset.a==='left'){const bl=$('#l-'+k);bl.classList.remove('closed');bl.scrollIntoView({behavior:'smooth',block:'start'});flash([bl]);activeSec(k)}
+  if(b.dataset.a==='cite'){
+    const txt=`“${rawTxt.slice(0,220)}…” — ${citeAPA(p)}`;
+    navigator.clipboard?.writeText(txt).then(()=>toast('Cita APA 7 copiada')).catch(()=>showX('Cita APA 7','Copia la cita:',txt));
+  }
+  if(b.dataset.a==='save')addEx(p.id,k,rawTxt);
+  $('#pop').classList.remove('on');
+};
+
+function updSave(){const b=$('#rSave');const on=S.repo.includes(S.cur);b.textContent=on?'✓ En repositorio':'+ Repositorio';b.classList.toggle('on',on)}
+$('#rSave').onclick=()=>{toggleRepo(S.cur);updSave()};
+$('#rWrite').onclick=()=>{if(!S.repo.includes(S.cur)){S.repo.push(S.cur);S.tags[S.cur]=S.tags[S.cur]||'Sin carpeta';save()}setMode('studio')};
+$('#fq').addEventListener('input',e=>{S.q2=e.target.value;clearTimeout(S.fqT);S.fqT=setTimeout(renderFeed,LIVE?400:0)});
+$('#rBack').onclick=()=>{$('#reader').classList.remove('on');setMode('feed')};
+$('#splitSeg').onclick=e=>{const b=e.target.closest('button');if(!b)return;$('#rgrid').style.setProperty('--split',b.dataset.s);$$('#splitSeg button').forEach(x=>x.classList.toggle('on',x===b))};
+$('#paperSeg').onclick=e=>{const b=e.target.closest('button');if(!b)return;$('#rpane').classList.toggle('light',b.dataset.p==='light');$$('#paperSeg button').forEach(x=>x.classList.toggle('on',x===b))};
+
+/* ---------- VISTA 3: RESEARCH STUDIO ---------- */
+const CH=[
+  {id:'c0',t:'Páginas preliminares',s:'Preliminares',why:'Lo que el lector ve antes del cuerpo del trabajo: portada, resumen e índices. Conviene completarlo al final.',sub:[['Portada','Título, autor/a, programa, institución, profesor guía y fecha.'],['Agradecimientos','Personas e instituciones que apoyaron el trabajo.'],['Resumen (Abstract)','Objetivo, método, resultados clave y conclusión en 250–300 palabras.'],['Tabla de contenidos','Se genera desde los capítulos; revisa títulos y numeración.'],['Lista de figuras y tablas','Número, título y página de cada elemento.'],['Lista de abreviaturas y símbolos','Define cada sigla o símbolo usado.']]},
+  {id:'c1',t:'Introducción',s:'Introducción',cite:1,why:'Presenta el tema, el problema que vas a resolver y lo que te propones lograr. Usa tus papers para mostrar por qué el problema importa.',sub:[['Contextualización del tema','¿Qué fenómeno estudias y por qué importa hoy?'],['Planteamiento y delimitación del problema','¿Cuál es el problema concreto y dónde termina?'],['Brecha de investigación','¿Qué no está resuelto en la literatura?'],['Preguntas de investigación / Hipótesis','Preguntas o hipótesis verificables.'],['Objetivos','Un objetivo general y 3–5 específicos con verbo medible.'],['Justificación','Teórica, práctica, metodológica y social.'],['Alcance y limitaciones','Temporal, espacial, conceptual y metodológico.'],['Estructura de la investigación','Qué contiene cada capítulo.']]},
+  {id:'c2',t:'Revisión de la literatura',s:'Literatura',cite:1,why:'Muestra qué se ha investigado antes y dónde está el vacío que justifica tu estudio. Aquí casi cada afirmación necesita una cita de tu repositorio.',sub:[['Revisión sistemática de estudios previos','Estudios nacionales e internacionales y criterios de búsqueda.'],['Teorías, modelos y marcos conceptuales','¿Qué marcos explican el fenómeno?'],['Coincidencias y consensos','¿En qué concuerdan los estudios?'],['Discrepancias y resultados divergentes','¿Dónde discrepan y por qué?'],['Vacíos de investigación','¿Qué queda sin estudiar?'],['Diferenciación y originalidad','¿Qué aporta tu estudio que los demás no?'],['Marco teórico y definición operacional de variables','Define cada variable y cómo se mide.']]},
+  {id:'c3',t:'Metodología',s:'Metodología',why:'Explica cómo harás la investigación, con detalle suficiente para que otra persona pueda repetirla. Los Methods de tus papers sirven de modelo.',sub:[['Diseño de investigación','Tipo (cuantitativo/cualitativo/mixto), nivel y enfoque.'],['Población, muestra y muestreo','Criterios de inclusión/exclusión y tamaño muestral.'],['Técnicas e instrumentos de recolección','¿Con qué instrumentos y por qué?'],['Procedimientos','Cómo, cuándo, dónde y quién.'],['Plan de análisis de datos','Técnicas estadísticas o cualitativas por objetivo.'],['Validez y confiabilidad','¿Cómo aseguras que mides lo que dices medir?'],['Consideraciones éticas','Consentimiento, confidencialidad y normas.']]},
+  {id:'c4',t:'Resultados',s:'Resultados',why:'Presenta lo que encontraste, ordenado por objetivo y sin interpretarlo todavía. La interpretación va en la Discusión.',sub:[['Presentación por pregunta u objetivo','Resultados alineados a cada objetivo, sin interpretar.'],['Tablas, gráficos, figuras y matrices','Integra y numera cada elemento con su leyenda.'],['Orden metodológico','Sigue el orden del plan de análisis.']]},
+  {id:'c5',t:'Discusión',s:'Discusión',cite:1,why:'Interpreta tus resultados y compáralos con los papers de tu repositorio: dónde coinciden, dónde no y por qué.',sub:[['Interpretación frente a preguntas y objetivos','¿Qué significan tus resultados?'],['Contraste con estudios previos y marco teórico','¿Confirman o contradicen lo publicado?'],['Similitudes, diferencias y explicaciones','¿Por qué difieren tus resultados?'],['Implicaciones','Teóricas, metodológicas y prácticas.'],['Fortalezas y debilidades','Evalúa críticamente tu estudio.']]},
+  {id:'c6',t:'Conclusiones y recomendaciones',s:'Conclusiones',why:'Responde directamente tus preguntas de investigación y propone qué debería investigarse después.',sub:[['Principales hallazgos','Resume lo encontrado.'],['Conclusiones por pregunta y objetivo','Responde directamente cada una.'],['Aportes al conocimiento','¿Qué cambia en el campo?'],['Recomendaciones aplicables','Para quién y cómo.'],['Limitaciones a considerar','Qué restringe la generalización.'],['Futuras investigaciones','Preguntas que abre tu estudio.']]},
+  {id:'c7',t:'Secciones finales',s:'Referencias y anexos',refs:1,why:'La bibliografía se genera sola a partir de las citas que insertaste. Aquí solo eliges el estilo y agregas anexos.',sub:[['Anexos o apéndices','Instrumentos, cartas, tablas extendidas, cálculos.']]}
+];
+const txt=(c,i)=>S.studio[c+'.'+i]||'';
+const NEEDC=new Set(['c1.0','c1.2','c2.0','c2.1','c2.2','c2.3','c2.4','c2.5','c5.1','c5.2']);
+const needsCite=(c,i)=>{const v=txt(c.id,i);return v.includes('[cita]')||(NEEDC.has(c.id+'.'+i)&&v.length>80&&!/\[@[A-Za-z0-9]+\]/.test(v))};
+const isDone=(c,i)=>{const v=txt(c.id,i).trim();return v.length>=20&&!v.includes('___')&&!v.includes('[cita]')};
+const chProg=c=>Math.round(c.sub.filter((_,i)=>isDone(c,i)).length/c.sub.length*100);
+const stat=(c,i)=>{const v=txt(c.id,i).trim();if(!v)return['','Pendiente'];if(v.includes('___'))return['prog','Completa los ___'];if(needsCite(c,i))return['warn','Falta cita'];if(v.length<20)return['prog','En progreso'];return['done','Listo']};
+const ALL=()=>CH.flatMap(c=>c.sub.map((_,i)=>[c,i]));
+const labelK=k=>{const [c,i]=k.split('.');return `${c.slice(1)}.${+i+1}`};
+const chLabel=c=>{const i=CH.indexOf(c);return i===0?'ANTES DEL CUERPO':i===CH.length-1?'DESPUÉS DEL CUERPO':`CAPÍTULO ${i} DE ${CH.length-2}`};
+function citeOrder(){const o=[];ALL().forEach(([c,i])=>{(txt(c.id,i).match(/\[@[A-Za-z0-9]+\]/g)||[]).forEach(t=>{const id=t.slice(2,-1);if(!o.includes(id)&&byId(id))o.push(id)})});return o}
+function refStr(p,n){
+  const au=p.a.map(x=>{const s=x.trim().split(' ');return [s.slice(-1)[0],(s[0]||'?')[0]]});const y=yr(p),D=doi(p),t=esc(p.t),jj=esc(p.j==='PDF subido'?'':p.j);
+  const A=f=>esc(au.map(f).join(', '));
+  if(S.style==='APA'&&!au.length)return `${t}. (${y}).${jj?` <i>${jj}</i>.`:''}${D?` https://doi.org/${esc(D)}`:''}`;
+  if(S.style==='APA')return `${A(([s,i])=>`${s}, ${i}.`)} (${y}). ${t}.${jj?` <i>${jj}</i>.`:''}${D?` https://doi.org/${esc(D)}`:''}`;
+  if(S.style==='Vancouver')return `${n}. ${A(([s,i])=>`${s} ${i}`)}. ${t}.${jj?' '+jj+'.':''} ${y}${p.u?'':' '+MON[+p.d.slice(5,7)-1]+' '+(+p.d.slice(8))}.${D?` doi:${esc(D)}`:''}`;
+  return `[${n}] ${esc(au.map(([s,i])=>`${i}. ${s}`).slice(0,3).join(', '))}${au.length>3?' et al.':''}, “${t},”${jj?` <i>${jj}</i>,`:''} ${p.u?'':MON[+p.d.slice(5,7)-1]+'. '}${y}${D?`, doi: ${esc(D)}`:''}.`;
+}
+const paperSentence=p=>p.real&&p.find?`${first(p)} et al. (${yr(p)}) reportan: «${p.find}» [@${p.id}].`:p.find?`${first(p)} et al. (${yr(p)}) reportan que ${p.find} [@${p.id}].`:`${first(p)} et al. (${yr(p)}) estudian «${p.t}» [@${p.id}].`;
+
+/* --- Estado del explorador --- */
+if(!S.act||S.act==='c0')S.act='c1';
+S.sel=null;S.curF=null;S.rq='';S.newF=false;S.pick=null;S.fopen={};S.popen={p1:true};
+const folders=()=>{S.repo.forEach(id=>{const t=S.tags[id]||'Sin carpeta';if(!S.folders.includes(t))S.folders.push(t)});return S.folders};
+folders().forEach(f=>S.fopen[f]=true);
+const ICON={
+  drive:'<svg width="15" height="15" viewBox="0 0 16 16" aria-hidden="true"><rect x="1.5" y="4" width="13" height="8" rx="1.5" fill="#FFFFFF" stroke="#6B7280"/><circle cx="12" cy="8" r="1" fill="#C8F542"/></svg>',
+  fold:'<svg width="16" height="14" viewBox="0 0 16 14" aria-hidden="true"><path d="M1 2.5A1.5 1.5 0 0 1 2.5 1h3.6l1.6 1.8h5.8A1.5 1.5 0 0 1 15 4.3v7.2A1.5 1.5 0 0 1 13.5 13h-11A1.5 1.5 0 0 1 1 11.5z" fill="#E3B341"/></svg>',
+  foldO:'<svg width="16" height="14" viewBox="0 0 16 14" aria-hidden="true"><path d="M1 2.5A1.5 1.5 0 0 1 2.5 1h3.6l1.6 1.8h5.8A1.5 1.5 0 0 1 15 4.3V5H4.2L1 12z" fill="#B8892A"/><path d="M3.6 5.5h11.6l-2.4 7.5H1.2z" fill="#E3B341"/></svg>',
+  doc:'<svg width="13" height="15" viewBox="0 0 13 15" aria-hidden="true"><path d="M1.5 1h6.5l3.5 3.5v9a.5.5 0 0 1-.5.5h-9.5a.5.5 0 0 1-.5-.5v-12a.5.5 0 0 1 .5-.5z" fill="#FFFFFF" stroke="#6B7280"/><path d="M8 1v3.5h3.5" fill="none" stroke="#6B7280"/><path d="M3.5 7.5h6M3.5 9.5h6M3.5 11.5h4" stroke="#38BDF8" stroke-width=".9"/></svg>'
+};
+
+function renderRepo(){
+  if(!$('#xpTree')){
+    $('#sRepo').innerHTML=`<div class="xp-bar"><button class="btn sm" id="xpNew" title="Nueva carpeta">＋ Carpeta</button><button class="btn sm" id="xpUp" title="Subir PDF en Repositorio">⬆ PDF</button><input id="sfind" placeholder="Buscar en el repositorio…" aria-label="Buscar en el repositorio" autocomplete="off"></div><div class="xp-path mono" id="xpPath"></div><div class="tree" id="xpTree" role="tree" aria-label="Carpetas del repositorio"></div><div class="xp-det" id="xpDet"></div>`;
+  }
+  const q=S.rq.toLowerCase(),F=folders();
+  const match=p=>!q||(p.t+' '+p.j+' '+p.a.join(' ')+' '+S.ex.filter(x=>x.pid===p.id).map(x=>x.text).join(' ')).toLowerCase().includes(q);
+  let t=`<div class="ti root ${!S.curF&&!S.sel?'sel':''}" style="--lv:0" data-root="1" role="treeitem"><span class="car o">▶</span>${ICON.drive}<span class="nm">Repositorio</span><span class="ct">${S.repo.length}</span></div>`;
+  F.forEach(f=>{
+    const ps=S.repo.filter(id=>(S.tags[id]||'Sin carpeta')===f).map(byId).filter(p=>p&&match(p));
+    if(q&&!ps.length)return;
+    const open=q?true:!!S.fopen[f];
+    t+=`<div class="ti ${S.curF===f&&!S.sel?'sel':''}" style="--lv:1" data-f="${esc(f)}" role="treeitem" aria-expanded="${open}"><span class="car ${open?'o':''}" data-tog="1">▶</span>${open?ICON.foldO:ICON.fold}<span class="nm">${esc(f)}</span><span class="ct">${ps.length}</span></div>`;
+    if(!open)return;
+    if(!ps.length)t+=`<div class="ti emptyf" style="--lv:2"><span class="car"></span><span class="nm">Vacía · arrastra papers aquí</span></div>`;
+    ps.forEach(p=>{
+      const ex=S.ex.filter(x=>x.pid===p.id),po=q?ex.length>0:!!S.popen[p.id];
+      t+=`<div class="ti ${S.sel===p.id?'sel':''}" style="--lv:2" data-p="${p.id}" draggable="true" role="treeitem" title="${esc(p.t)}"><span class="car ${po?'o':''}" data-tog="1" ${ex.length?'':'style="visibility:hidden"'}>▶</span>${ICON.doc}<span class="nm">${esc(first(p))} ${yr(p)} · ${esc(p.t)}</span><span class="ct">${ex.length||''}</span></div>`;
+      if(po)ex.forEach(x=>{t+=`<div class="ti exi" style="--lv:3;--c:${SEC[x.sec].c}" data-x="${x.id}" draggable="true" title="${esc(x.text)}"><span class="car"></span><i></i><span class="nm">${esc(x.text)}</span></div>`});
+    });
+  });
+  if(q&&!S.repo.map(byId).some(p=>p&&match(p)))t+=`<div class="ti emptyf" style="--lv:1"><span class="nm">Sin coincidencias para «${esc(S.rq)}»</span></div>`;
+  if(S.newF)t+=`<div class="newf"><input id="newFIn" placeholder="Nombre de la carpeta" maxlength="40" aria-label="Nombre de la nueva carpeta"><button class="btn sm pri" id="newFOk">Crear</button></div>`;
+  $('#xpTree').innerHTML=t;
+  const p=byId(S.sel);
+  $('#xpPath').innerHTML=`${ICON.drive}<span>Repositorio${p?' › '+esc(S.tags[p.id]||'Sin carpeta')+' › '+esc(first(p))+' '+yr(p):S.curF?' › '+esc(S.curF):''}</span>`;
+  if(p){
+    const ex=S.ex.filter(x=>x.pid===p.id);
+    $('#xpDet').innerHTML=`<h4>Detalles</h4><div class="mono" style="color:var(--cyan)">${esc(p.j)} · ${fmt(p.d)}</div><div class="t">${esc(p.t)}</div><p>${esc(p.a.slice(0,3).join(', '))}${p.a.length>3?' et al.':''}</p><p><b style="color:var(--ink)">Hallazgo:</b> ${esc(cap(p.find))}.</p>
+      <div class="row2"><button class="btn sm pri" data-cite="${p.id}">Citar en ${labelK(lastTA)}</button><button class="btn sm" data-read="${p.id}">Abrir en Deep Reader</button></div>
+      <div class="row2"><label class="mono" for="mvSel" style="color:var(--dim)">Mover a</label><select id="mvSel" data-mv="${p.id}">${F.map(f=>`<option ${f===(S.tags[p.id]||'Sin carpeta')?'selected':''}>${esc(f)}</option>`).join('')}</select><button class="btn sm" data-del-p="${p.id}" style="margin-left:auto">Quitar</button></div>
+      <h4 style="margin-top:14px">Extractos · ${ex.length}</h4>${ex.map(x=>`<div class="exrow" style="--c:${SEC[x.sec].c}"><i></i><span>${esc(x.text)}<span class="mono">${SEC[x.sec].n} · <button class="linkbtn" data-ins="${x.id}">Insertar en ${labelK(lastTA)}</button> · <button class="linkbtn" data-del-ex="${x.id}">Eliminar</button></span></span></div>`).join('')||'<p>Aún no tiene extractos. Ábrelo en Deep Reader y usa «Enviar extracto al Repositorio».</p>'}`;
+  }else{
+    const nf=S.curF?S.repo.filter(id=>(S.tags[id]||'Sin carpeta')===S.curF).length:S.repo.length;
+    $('#xpDet').innerHTML=`<h4>Detalles</h4><p><b style="color:var(--ink)">${S.curF?esc(S.curF):'Repositorio'}</b> · ${nf} paper${nf===1?'':'s'} · ${S.ex.filter(x=>!S.curF||(S.tags[x.pid]||'Sin carpeta')===S.curF).length} extractos</p><p>Haz clic en un paper para ver sus detalles. Arrastra papers entre carpetas para ordenarlos, o arrástralos (o un extracto) a una pregunta del editor para citarlos.</p>`;
+  }
+  if(S.newF)setTimeout(()=>{const i=$('#newFIn');if(i)i.focus()},0);
+}
+function createFolder(){
+  const v=(($('#newFIn')||{}).value||'').trim();S.newF=false;
+  if(v&&!S.folders.includes(v)){S.folders.push(v);S.fopen[v]=true;S.curF=v;S.sel=null;save();toast('Carpeta creada: '+v)}
+  renderRepo();
+}
+$('#sRepo').addEventListener('click',e=>{
+  const t=e.target;
+  if(t.id==='xpNew'){S.newF=true;renderRepo();return}
+  if(t.id==='xpUp'){S.rcur=S.curF;setMode('repo');return}
+  if(t.id==='newFOk'){createFolder();return}
+  const ins=t.closest('[data-ins]');if(ins){insertEx(ins.dataset.ins);return}
+  const ct=t.closest('[data-cite]');if(ct){insertPaper(ct.dataset.cite);return}
+  const de=t.closest('[data-del-ex]');if(de){S.ex=S.ex.filter(x=>x.id!==de.dataset.delEx);save();renderRepo();renderInsp();return}
+  const dp=t.closest('[data-del-p]');if(dp){toggleRepo(dp.dataset.delP);S.sel=null;renderStudio();return}
+  const rd=t.closest('[data-read]');if(rd){openReader(rd.dataset.read);return}
+  const ti=t.closest('.ti');if(!ti)return;
+  const tog=!!t.closest('[data-tog]');
+  if(ti.dataset.root){S.curF=null;S.sel=null}
+  else if(ti.dataset.f){const f=ti.dataset.f;if(tog||(S.curF===f&&!S.sel))S.fopen[f]=!S.fopen[f];else S.fopen[f]=true;S.curF=f;S.sel=null}
+  else if(ti.dataset.p){const id=ti.dataset.p;if(tog)S.popen[id]=!S.popen[id];else{S.sel=id;S.curF=S.tags[id]||'Sin carpeta'}}
+  else if(ti.dataset.x){const x=S.ex.find(z=>z.id===ti.dataset.x);if(x)S.sel=x.pid}
+  else return;
+  renderRepo();
+});
+$('#sRepo').addEventListener('dblclick',e=>{const ti=e.target.closest('.ti[data-p]');if(ti)openReader(ti.dataset.p)});
+$('#sRepo').addEventListener('input',e=>{if(e.target.id==='sfind'){S.rq=e.target.value;renderRepo()}});
+$('#sRepo').addEventListener('keydown',e=>{if(e.target.id==='newFIn'){if(e.key==='Enter')createFolder();if(e.key==='Escape'){S.newF=false;renderRepo()}}});
+$('#sRepo').addEventListener('change',e=>{const id=e.target.dataset.mv;if(!id)return;S.tags[id]=e.target.value;S.fopen[e.target.value]=true;S.curF=e.target.value;save();renderRepo();toast('Movido a '+e.target.value)});
+$('#sRepo').addEventListener('dragstart',e=>{
+  const ti=e.target.closest('.ti');if(!ti)return;
+  if(ti.dataset.p)e.dataTransfer.setData('text/plain','afdp:'+ti.dataset.p);
+  else if(ti.dataset.x)e.dataTransfer.setData('text/plain','afd:'+ti.dataset.x);
+  e.dataTransfer.effectAllowed='copyMove';
+});
+$('#sRepo').addEventListener('dragover',e=>{const f=e.target.closest('.ti[data-f]');if(f){e.preventDefault();$$('#xpTree .dropt').forEach(x=>x!==f&&x.classList.remove('dropt'));f.classList.add('dropt')}});
+$('#sRepo').addEventListener('dragleave',e=>{const f=e.target.closest('.ti[data-f]');if(f&&!f.contains(e.relatedTarget))f.classList.remove('dropt')});
+$('#sRepo').addEventListener('drop',e=>{
+  const f=e.target.closest('.ti[data-f]');if(!f)return;e.preventDefault();
+  const d=e.dataTransfer.getData('text/plain');
+  if(d.startsWith('afdp:')){const id=d.slice(5);S.tags[id]=f.dataset.f;S.fopen[f.dataset.f]=true;save();toast('Movido a '+f.dataset.f)}
+  renderRepo();
+});
+
+/* --- Editor guiado --- */
+let lastTA='c1.0';
+const exText=id=>{const x=S.ex.find(e=>e.id===id);return x?`${x.text} [@${x.pid}]`:''};
+function insertAt(ta,s){
+  const foc=document.activeElement===ta,a=foc?ta.selectionStart:ta.value.length,b=foc?ta.selectionEnd:a;
+  const pre=ta.value.slice(0,a),post=ta.value.slice(b),sp=pre&&!/\s$/.test(pre)?' ':'',sp2=post&&!/^\s/.test(post)?' ':'';
+  ta.value=pre+sp+s+sp2+post;
+  ta.dispatchEvent(new Event('input',{bubbles:true}));ta.focus();
+}
+function activeTA(){
+  let ta=document.querySelector(`textarea[data-k="${lastTA}"]`);
+  if(!ta){S.act=lastTA.split('.')[0];renderCanvas();renderInsp();ta=document.querySelector(`textarea[data-k="${lastTA}"]`)}
+  return ta;
+}
+function insertEx(id){const ta=activeTA();if(ta){insertAt(ta,exText(id));toast('Extracto insertado en '+labelK(lastTA))}}
+function insertPaper(id){const p=byId(id),ta=activeTA();if(p&&ta){insertAt(ta,paperSentence(p));toast('Cita insertada en '+labelK(lastTA))}}
+const citesOf=k=>[...new Set((S.studio[k]||'').match(/\[@[A-Za-z0-9]+\]/g)||[])].map(x=>byId(x.slice(2,-1))).filter(Boolean);
+const citesHTML=k=>citesOf(k).map(p=>`<span class="cchip" title="${esc(p.t)}">${esc(first(p))} ${yr(p)}</span>`).join('');
+function flowHTML(){
+  const all=ALL(),done=all.filter(([c,i])=>isDone(c,i)).length,al=all.filter(([c,i])=>needsCite(c,i)).length;
+  const st=[['Guarda papers',`${S.repo.length} en tu repositorio`,S.repo.length>0],['Extrae evidencias',`${S.ex.length} extractos guardados`,S.ex.length>0],['Responde cada punto',`${done} de ${all.length} respondidos`,done===all.length],['Revisa y exporta',al?`${al} afirmaciones sin cita`:'Sin alertas de rigor',done===all.length&&!al]];
+  const now=st.findIndex(s=>!s[2]);
+  return `<div class="flow" id="flow">${st.map((s,i)=>`<div class="fstep ${s[2]?'ok':''} ${i===now?'now':''}"><span class="num">${s[2]?'✓':i+1}</span><span><b>${s[0]}</b><small>${s[1]}</small></span></div>`).join('')}</div>`;
+}
+function qcard(c,i){
+  const k=c.id+'.'+i,[cls,lab]=stat(c,i),[t,h]=c.sub[i];
+  return `<div class="qcard" data-card="${k}">
+    <div class="qh"><span class="qn">${c.id.slice(1)}.${i+1}</span><b>${t}</b><span class="st ${cls}" data-stk="${k}">${lab}</span></div>
+    <p class="qg">${h}</p>
+    <textarea data-k="${k}" aria-label="${esc(t)}" placeholder="Escribe con tus palabras. ¿No sabes cómo empezar? Pulsa «Usar plantilla».">${esc(txt(c.id,i))}</textarea>
+    <div class="qact">${TPL[k]?`<button class="btn sm" data-tpl="${k}">Usar plantilla</button>`:''}<button class="btn sm pri" data-pick="${k}">＋ Usar evidencia (citar un paper)</button><span class="cites" data-cites="${k}">${citesHTML(k)}</span></div>
+  </div>`;
+}
+function pickerHTML(){
+  const w=norm(S.proj).split(/[^a-z0-9ñ]+/).filter(x=>x.length>3&&!STOP.has(x)).map(x=>x.slice(0,5));
+  const score=p=>{const h=norm(p.t+' '+(p.sum||'')+' '+(p.find||'')+' '+(p.abs||''));return w.filter(x=>h.includes(x)).length+(citeOrder().includes(p.id)?2:0)};
+  const ps=S.repo.map(byId).filter(Boolean).sort((a,b)=>score(b)-score(a));
+  if(!ps.length)return `<div class="picker"><p class="qg">Tu repositorio está vacío. Guarda papers desde el Daily Feed.</p></div>`;
+  return `<div class="picker"><div class="ph2">Elige un paper o un extracto · si tu texto tiene [cita], se reemplaza ahí</div>${ps.map(p=>{const ex=S.ex.filter(x=>x.pid===p.id);return `<div class="mono" style="color:var(--mut);margin:10px 2px 2px">${ICON.doc} ${esc(first(p))} ${yr(p)} · ${esc(p.j)}</div>${ex.map(x=>`<button class="pk" data-pk-ex="${x.id}" style="--c:${SEC[x.sec].c}"><i></i><span>${esc(x.text)}<span class="mono">Extracto · ${SEC[x.sec].n}</span></span></button>`).join('')}<button class="pk" data-pk-p="${p.id}" style="--c:#38BDF8"><i></i><span>${p.find?esc(cap(p.find))+'.':'Citar el paper completo: '+esc(p.t)}<span class="mono">${p.find?'Hallazgo principal del paper':'Sin hallazgo escrito · agrégalo en Repositorio'}</span></span></button>`}).join('')}</div>`;
+}
+function renderCanvas(){
+  if(!S.started){renderStart();return}
+  const c=CH.find(x=>x.id===S.act)||CH[1],ci=CH.indexOf(c),order=citeOrder();
+  const nd=c.sub.filter((_,i)=>isDone(c,i)).length;
+  $('#sCanvas').innerHTML=`${flowHTML()}
+    <div class="plrow"><label class="plabel" for="ptitle">TÍTULO DE TU INVESTIGACIÓN</label><button class="linkbtn" id="resetProj" style="font-size:12px">Empezar otra investigación</button></div>
+    <input class="ptitle" id="ptitle" value="${esc(S.proj)}">
+    <div class="steps8" role="tablist" aria-label="Capítulos">${CH.map((x,i)=>`<button role="tab" data-ch="${x.id}" class="${x.id===c.id?'on':''}" aria-selected="${x.id===c.id}"><span class="ring" style="--p:${chProg(x)}"></span>${i}. ${x.s}</button>`).join('')}</div>
+    <section class="chead"><div class="k">${chLabel(c)}</div><h2>${c.t}</h2><p>${c.why}</p>${ci===0?'<p class="tip">Consejo: escribe esta parte al final, cuando ya tengas el resto.</p>':''}<div class="bar"><div class="pbar"><i id="chBar" style="width:${chProg(c)}%"></i></div><span class="mono" id="chCount" style="color:var(--mut)">${nd} de ${c.sub.length} respondidos</span></div></section>
+    <div class="legend">Cómo se cita: al usar evidencia aparece una marca como <code>[@p1]</code>. No la borres: con ella se arma la bibliografía sola. Si una plantilla dice <code>[cita]</code>, pulsa «＋ Usar evidencia» y elige el paper.</div>
+    ${c.refs?`<div class="qcard"><div class="qh"><span class="qn">7.0</span><b>Referencias bibliográficas</b><span class="st done">Automático</span></div><p class="qg">Se generan desde las citas [@id] que insertaste en los capítulos. Elige el estilo:</p><div class="qact"><div class="seg">${['APA','Vancouver','IEEE'].map(s=>`<button data-style="${s}" class="${S.style===s?'on':''}">${s==='APA'?'APA 7':s}</button>`).join('')}</div></div><div class="refauto">${order.length?order.map((id,n)=>`<p>${refStr(byId(id),n+1)}</p>`).join(''):'<p style="color:var(--dim)">Aún no hay citas en los capítulos.</p>'}</div></div>`:''}
+    ${c.sub.map((_,i)=>qcard(c,i)).join('')}
+    <div class="cnav">${ci>0?`<button class="btn" data-ch="${CH[ci-1].id}">← ${CH[ci-1].s}</button>`:'<span></span>'}${ci<CH.length-1?`<button class="btn pri" data-ch="${CH[ci+1].id}">Siguiente: ${CH[ci+1].s} →</button>`:'<button class="btn pri" data-x="md">Revisar y exportar →</button>'}</div>`;
+  $$('#sCanvas textarea').forEach(autoH);
+  if(S.pick){const card=document.querySelector(`[data-card="${S.pick}"]`);if(card)card.insertAdjacentHTML('beforeend',pickerHTML());else S.pick=null}
+}
+const autoH=ta=>{ta.style.height='auto';ta.style.height=Math.max(72,ta.scrollHeight+2)+'px'};
+function goCh(id){
+  const c=CH.find(x=>x.id===id);if(!c)return;S.act=id;S.pick=null;
+  const pi=c.sub.findIndex((_,i)=>!isDone(c,i));lastTA=id+'.'+(pi<0?0:pi);
+  renderCanvas();renderInsp();renderRepo();$('#sCanvas').scrollTop=0;
+}
+function goK(k){
+  S.act=k.split('.')[0];S.pick=null;lastTA=k;renderCanvas();renderInsp();renderRepo();
+  const ta=document.querySelector(`textarea[data-k="${k}"]`);
+  if(ta){ta.scrollIntoView({behavior:'smooth',block:'center'});setTimeout(()=>ta.focus({preventScroll:true}),280)}
+}
+$('#sCanvas').addEventListener('input',e=>{
+  if(e.target.id==='ptitle'){S.proj=e.target.value;save();return}
+  const ta=e.target.closest('textarea');if(!ta)return;
+  const k=ta.dataset.k;S.studio[k]=ta.value;autoH(ta);save();
+  const [cid,i]=k.split('.'),c=CH.find(x=>x.id===cid),[cls,lab]=stat(c,+i);
+  const b=document.querySelector(`[data-stk="${k}"]`);if(b){b.className='st '+cls;b.textContent=lab}
+  const ce=document.querySelector(`[data-cites="${k}"]`);if(ce)ce.innerHTML=citesHTML(k);
+  const pr=chProg(c);$('#chBar').style.width=pr+'%';$('#chCount').textContent=`${c.sub.filter((_,j)=>isDone(c,j)).length} de ${c.sub.length} respondidos`;
+  const rg=document.querySelector(`.steps8 [data-ch="${cid}"] .ring`);if(rg)rg.style.setProperty('--p',pr);
+  $('#flow').outerHTML=flowHTML();
+  renderInsp();
+});
+$('#sCanvas').addEventListener('focusin',e=>{const ta=e.target.closest('textarea');if(ta&&lastTA!==ta.dataset.k){lastTA=ta.dataset.k;if(S.sel)renderRepo()}});
+$('#sCanvas').addEventListener('dragover',e=>{const ta=e.target.closest('textarea');if(ta){e.preventDefault();ta.classList.add('drop')}});
+$('#sCanvas').addEventListener('dragleave',e=>{const ta=e.target.closest('textarea');if(ta)ta.classList.remove('drop')});
+$('#sCanvas').addEventListener('drop',e=>{
+  const ta=e.target.closest('textarea');if(!ta)return;
+  const d=e.dataTransfer.getData('text/plain');e.preventDefault();ta.classList.remove('drop');lastTA=ta.dataset.k;
+  if(d.startsWith('afd:')){insertAt(ta,exText(d.slice(4)));toast('Evidencia añadida con su cita')}
+  else if(d.startsWith('afdp:')){const p=byId(d.slice(5));if(p){insertAt(ta,paperSentence(p));toast('Cita añadida')}}
+});
+$('#sCanvas').addEventListener('click',e=>{
+  const t=e.target;
+  const ch=t.closest('[data-ch]');if(ch){goCh(ch.dataset.ch);return}
+  const sty=t.closest('[data-style]');if(sty){S.style=sty.dataset.style;save();renderCanvas();return}
+  const xp=t.closest('[data-x]');if(xp){doExport(xp.dataset.x);return}
+  const pk=t.closest('[data-pick]');if(pk){
+    const k=pk.dataset.pick,card=pk.closest('.qcard'),had=S.pick===k;
+    $$('#sCanvas .picker').forEach(x=>x.remove());S.pick=had?null:k;lastTA=k;
+    if(!had)card.insertAdjacentHTML('beforeend',pickerHTML());return;
+  }
+  const pe=t.closest('[data-pk-ex]'),pp=t.closest('[data-pk-p]');
+  if(pe||pp){const ta=document.querySelector(`textarea[data-k="${S.pick}"]`);$$('#sCanvas .picker').forEach(x=>x.remove());S.pick=null;
+    if(ta){const ex=pe?S.ex.find(x=>x.id===pe.dataset.pkEx):null,pid=pe?(ex&&ex.pid):pp.dataset.pkP;
+      if(pid&&ta.value.includes('[cita]')){ta.value=ta.value.replace('[cita]','[@'+pid+']');ta.dispatchEvent(new Event('input',{bubbles:true}));ta.focus();toast('Cita colocada donde decía [cita]')}
+      else{insertAt(ta,pe?exText(pe.dataset.pkEx):paperSentence(byId(pp.dataset.pkP)));toast('Evidencia insertada con su cita')}}return}
+  const sg=t.closest('[data-sug]');if(sg){
+    const k=sg.dataset.sug,ta=document.querySelector(`textarea[data-k="${k}"]`);
+    const used=citesOf(k).map(p=>p.id),pool=S.repo.filter(id=>!used.includes(id));
+    const p=byId(pool[0]||S.repo[0]);if(!p){toast('Tu repositorio está vacío');return}
+    lastTA=k;insertAt(ta,paperSentence(p));toast('Borrador desde '+first(p)+' et al. · revísalo y ajústalo');return;
+  }
+});
+
+/* --- Asistente --- */
+function nextAction(){
+  if(!S.repo.length)return{t:'Guarda tu primer paper',d:'Ve al Daily Feed y pulsa «+ Repositorio» en los papers que te sirvan para tu tema.',b:'Ir al Daily Feed',a:'feed'};
+  if(!S.ex.length)return{t:'Extrae evidencias',d:'Abre un paper guardado en Deep Reader y pulsa «Enviar extracto al Repositorio» en las secciones que quieras citar.',b:'Abrir un paper',a:'read'};
+  const all=ALL(),al=all.find(([c,i])=>needsCite(c,i));
+  if(al){const k=al[0].id+'.'+al[1];return{t:`Agrega una cita en ${labelK(k)}`,d:txt(al[0].id,al[1]).includes('[cita]')?`En «${al[0].sub[al[1]][0]}» queda un [cita] por reemplazar. Pulsa «＋ Usar evidencia» y elige el paper.`:`«${al[0].sub[al[1]][0]}» afirma algo sin respaldo. Pulsa «＋ Usar evidencia» para citar un paper.`,b:'Ir a la pregunta',a:'go',k}}
+  const cur=CH.find(x=>x.id===S.act),pc=cur?cur.sub.findIndex((_,i)=>!isDone(cur,i)):-1;
+  const pend=pc>=0?[cur,pc]:all.find(([c,i])=>!isDone(c,i));
+  if(pend){const k=pend[0].id+'.'+pend[1];return{t:`Responde ${labelK(k)} · ${pend[0].sub[pend[1]][0]}`,d:pend[0].sub[pend[1]][1],b:'Escribir ahora',a:'go',k}}
+  return{t:'¡Investigación completa!',d:'Todas las preguntas tienen respuesta y respaldo. Revisa el texto y expórtalo.',b:'Exportar',a:'export'};
+}
+function renderInsp(){
+  if(!S.started){startInsp();return}
+  const c=CH.find(x=>x.id===S.act)||CH[1],all=ALL();
+  const ids=[...new Set(c.sub.flatMap((_,i)=>citesOf(c.id+'.'+i).map(p=>p.id)))];
+  const done=all.filter(([x,i])=>isDone(x,i)).length,alerts=all.filter(([x,i])=>needsCite(x,i)),na=nextAction();
+  $('#sInsp').innerHTML=`
+    <h4>Tu avance</h4>
+    <div style="display:flex;align-items:baseline;gap:10px"><span class="big">${Math.round(done/all.length*100)}%</span><span class="mono" style="color:var(--mut)">${done}/${all.length} respuestas · ${citeOrder().length} papers citados</span></div>
+    <h4>Siguiente paso</h4>
+    <div class="next"><b>${esc(na.t)}</b><p>${esc(na.d)}</p><button class="btn pri sm" data-na="${na.a}" data-k="${na.k||''}">${na.b} →</button></div>
+    <h4>Papers que respaldan «${esc(c.s)}»</h4>
+    ${ids.length?ids.map(id=>{const p=byId(id);const n=c.sub.reduce((a,_,i)=>a+((S.studio[c.id+'.'+i]||'').split('[@'+id+']').length-1),0);return `<div class="ins-card"><div class="mono">${esc(first(p))} ${yr(p)} · ${esc(p.j)} · ${n} cita${n>1?'s':''}</div>${esc(p.t)}</div>`}).join(''):'<div class="ins-card" style="color:var(--mut)">Este capítulo aún no cita ningún paper.</div>'}
+    <h4>Alertas de rigor · ${alerts.length}</h4>
+    ${alerts.length?alerts.map(([x,i])=>`<button class="alert" data-al="${x.id}.${i}">⚠ <span><b>${labelK(x.id+'.'+i)} ${esc(x.sub[i][0])}</b><br>${txt(x.id,i).includes('[cita]')?'Reemplaza [cita] con un paper':'Esta afirmación necesita un paper que la respalde'}</span></button>`).join(''):'<div class="ins-card" style="color:var(--acc)">✓ Todas las afirmaciones extensas tienen respaldo.</div>'}
+    <h4>Capítulos</h4>
+    ${CH.map((x,i)=>{const pr=chProg(x);return `<button class="prow ${x.id===c.id?'act':''}" data-go="${x.id}"><span style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${i}. ${x.s}</span><div class="pbar"><i style="width:${pr}%"></i></div><span class="mono">${pr}%</span></button>`}).join('')}
+    <h4>Exportar</h4>
+    <div class="exp"><button class="btn pri" data-x="pdf">PDF Académico</button><button class="btn" data-x="tex">LaTeX (.tex)</button><button class="btn" data-x="docx">DOCX</button><button class="btn" data-x="md">Markdown</button></div>`;
+}
+$('#sInsp').onclick=e=>{
+  const t=e.target;
+  const n=t.closest('[data-na]');if(n){const a=n.dataset.na;if(a==='feed')setMode('feed');else if(a==='read')openReader(S.repo[0]);else if(a==='go')goK(n.dataset.k);else doExport('md');return}
+  const g=t.closest('[data-go]');if(g){goCh(g.dataset.go);return}
+  const al=t.closest('[data-al]');if(al){goK(al.dataset.al);return}
+  const x=t.closest('[data-x]');if(x)doExport(x.dataset.x);
+};
+
+let lastExport={ext:'md',content:''};
+function doExport(f){
+  const order=citeOrder();const num=id=>order.indexOf(id)+1;
+  const inText=(s,tex)=>s.replace(/\[@([A-Za-z0-9]+)\]/g,(m,id)=>{
+    const p=byId(id);if(!p)return m;
+    if(tex)return `\\cite{${id}}`;
+    return S.style==='APA'?`(${first(p)} et al., ${yr(p)})`:`[${num(id)}]`;
+  });
+  const strip=s=>s.replace(/<\/?i>/g,'').replace(/&lt;/g,'<').replace(/&gt;/g,'>').replace(/&quot;/g,'"').replace(/&#39;/g,"'").replace(/&amp;/g,'&');
+  if(f==='tex'){
+    let o=`\\documentclass[12pt]{report}\n\\usepackage[utf8]{inputenc}\n\\usepackage[spanish]{babel}\n\\title{${S.proj}}\n\\begin{document}\n\\maketitle\n\\tableofcontents\n`;
+    CH.forEach(c=>{if(c.id==='c0')return;o+=`\n\\chapter{${c.t}}\n`;c.sub.forEach(([t],i)=>{const v=txt(c.id,i).trim();if(v)o+=`\\section{${t}}\n${inText(v,true)}\n\n`})});
+    o+=`\n\\begin{thebibliography}{${order.length}}\n${order.map((id,n)=>`\\bibitem{${id}} ${strip(refStr(byId(id),n+1))}`).join('\n')}\n\\end{thebibliography}\n\\end{document}`;
+    lastExport={ext:'tex',content:o};
+    return showX('LaTeX (.tex)','Código fuente LaTeX con etiquetas \\cite vinculadas a la bibliografía.',o);
+  }
+  let o=`# ${S.proj}\n`;
+  CH.forEach((c,ci)=>{o+=`\n## ${ci}. ${c.t}\n`;c.sub.forEach(([t],i)=>{const v=txt(c.id,i).trim();if(v)o+=`\n### ${t}\n\n${inText(v)}\n`})});
+  o+=`\n## Referencias (${S.style==='APA'?'APA 7':S.style})\n\n${order.map((id,n)=>strip(refStr(byId(id),n+1))).join('\n\n')}\n`;
+  lastExport={ext:f==='pdf'?'md':f,content:o};
+  const notes={
+    md:'Manuscrito en Markdown con citas resueltas en el estilo bibliográfico seleccionado.',
+    pdf:'Vista previa estructurada lista para compilación académica (descargable como base estructurada).',
+    docx:'Documento estructurado listo para importar en Word o Google Docs.'
+  };
+  showX({md:'Markdown (.md)',pdf:'PDF Académico',docx:'DOCX'}[f],notes[f],o);
+}
+function showX(t,n,body){$('#xTitle').textContent=t;$('#xNote').textContent=n;$('#xPre').textContent=body;$('#xModal').classList.add('on')}
+$('#xClose').onclick=()=>$('#xModal').classList.remove('on');
+$('#xCopy').onclick=()=>{navigator.clipboard?.writeText($('#xPre').textContent).then(()=>toast('Copiado al portapapeles'))};
+$('#xDown').onclick=()=>{
+  const blob=new Blob([lastExport.content],{type:'text/plain;charset=utf-8'});
+  const a=document.createElement('a');a.href=URL.createObjectURL(blob);
+  a.download=`AllFirstDiscovery_Investigacion.${lastExport.ext}`;a.click();
+  toast('Archivo descargado');
+};
+function renderStudio(){renderRepo();renderCanvas();renderInsp()}
+
+/* ---------- AYUDA PARA PRINCIPIANTES: plantillas, inicio guiado ---------- */
+const TPL={
+'c0.0':'Título: ___ · Autor/a: ___ · Programa: ___ · Institución: ___ · Profesor/a guía: ___ · Ciudad y año: ___',
+'c0.1':'Agradezco a ___ por ___, y a ___ por ___.',
+'c0.2':'Este trabajo tuvo como objetivo ___. Para ello se ___ (método) en ___ (muestra). Los resultados muestran que ___. Se concluye que ___.',
+'c0.3':'La tabla de contenidos se genera al exportar. Anota aquí cambios de títulos si los necesitas: ___',
+'c0.4':'Figura 1. ___ · Tabla 1. ___',
+'c0.5':'___: significado de la sigla.',
+'c1.0':'En los últimos años, ___ se ha vuelto relevante porque ___. Estudios recientes muestran que ___ [cita].',
+'c1.1':'El problema que aborda este trabajo es ___. El estudio se limita a ___ (lugar, periodo y población).',
+'c1.2':'Aunque se sabe que ___ [cita], todavía no se ha estudiado ___.',
+'c1.3':'Pregunta principal: ¿___? Hipótesis: si ___, entonces ___.',
+'c1.4':'Objetivo general: ___. Objetivos específicos: 1) describir ___; 2) comparar ___; 3) evaluar ___.',
+'c1.5':'Este estudio es importante porque ___ (aporte teórico), permitirá ___ (aporte práctico) y beneficiará a ___ (aporte social).',
+'c1.6':'El estudio abarca ___ durante ___. No considera ___ porque ___.',
+'c1.7':'El capítulo 2 revisa ___; el capítulo 3 describe ___; el capítulo 4 presenta ___; el capítulo 5 discute ___ y el capítulo 6 concluye ___.',
+'c2.0':'Se revisaron estudios publicados entre ___ y ___ sobre ___. Por ejemplo, ___ encontró que ___ [cita].',
+'c2.1':'El marco principal de este trabajo es ___, que propone que ___ [cita].',
+'c2.2':'La mayoría de los estudios coincide en que ___ [cita].',
+'c2.3':'Mientras un estudio reporta ___ [cita], otro encontró lo contrario [cita], posiblemente porque ___.',
+'c2.4':'Ninguno de los estudios revisados ha analizado ___.',
+'c2.5':'A diferencia de los estudios previos, este trabajo ___.',
+'c2.6':'Variable ___: se define como ___ y se mide mediante ___.',
+'c3.0':'Investigación de enfoque ___ (cuantitativo, cualitativo o mixto), de nivel ___ (descriptivo, correlacional o explicativo) y con diseño ___.',
+'c3.1':'La población está formada por ___. La muestra será de ___, seleccionados mediante ___. Se incluyen ___ y se excluyen ___.',
+'c3.2':'Los datos se recogerán con ___ (encuesta, sensor, entrevista, imágenes…) porque ___.',
+'c3.3':'Primero ___; luego ___; finalmente ___. Se realizará en ___ entre ___ y ___.',
+'c3.4':'Para el objetivo 1 se usará ___; para el objetivo 2, ___; para el objetivo 3, ___.',
+'c3.5':'La validez se asegura mediante ___ y la confiabilidad mediante ___.',
+'c3.6':'Los participantes firmarán un consentimiento informado. Los datos se anonimizarán y se seguirá la norma ___.',
+'c4.0':'Respecto al objetivo 1, se observó que ___ (ver Tabla 1).',
+'c4.1':'Tabla 1. ___ · Figura 1. ___',
+'c4.2':'Los resultados se presentan en el mismo orden del plan de análisis: ___.',
+'c5.0':'Los resultados indican que ___, lo que responde a la pregunta ___.',
+'c5.1':'Esto coincide con lo reportado por ___ [cita], pero difiere de ___ [cita].',
+'c5.2':'La diferencia podría explicarse por ___.',
+'c5.3':'En la práctica, esto significa que ___.',
+'c5.4':'Una fortaleza de este estudio es ___; una debilidad es ___.',
+'c6.0':'El principal hallazgo de este trabajo es que ___.',
+'c6.1':'En relación con la pregunta ___, se concluye que ___.',
+'c6.2':'Este trabajo aporta ___ al conocimiento sobre ___.',
+'c6.3':'Se recomienda a ___ que ___.',
+'c6.4':'Los resultados deben interpretarse considerando que ___.',
+'c6.5':'Futuras investigaciones podrían estudiar ___.',
+'c7.0':'Anexo A: ___ · Anexo B: ___'
+};
+const STOP=new Set('para como sobre entre desde hasta cual cuales donde porque este esta estos estas the and with from that this into una unos unas los las del por con sus que mas muy cada tiene estan esta'.split(' '));
+function suggest(q){
+  const w=norm(q).split(/[^a-z0-9ñ]+/).filter(x=>x.length>3&&!STOP.has(x)).map(x=>x.slice(0,5));
+  if(!w.length)return[];
+  return P.filter(p=>!p.u).map(p=>{const h=norm(p.t+' '+p.sum+' '+p.area+' '+p.find);return[p,w.filter(x=>h.includes(x)).length]}).filter(x=>x[1]>0).sort((a,b)=>b[1]-a[1]).slice(0,4).map(x=>x[0]);
+}
+function sugHTML(){
+  if(!S.draft.tema.trim())return `<p class="qg">Escribe tu tema y aquí aparecerán papers relacionados que puedes guardar.</p>`;
+  const s=LIVE?S.sugLive:suggest(S.draft.tema);
+  if(!s.length)return `<p class="qg">No encontramos papers del radar sobre ese tema. Puedes buscar en el Daily Feed o subir tus propios PDF en <button class="linkbtn" data-goto-repo="1">Repositorio</button>.</p>`;
+  return s.map(p=>{const inR=S.repo.includes(p.id);return `<div class="sug"><div><div class="mono" style="color:var(--cyan)">${esc(p.j)} · ${fmt(p.d)}</div><b>${esc(p.t)}</b><p>${esc(p.sum)}</p></div><button class="btn sm ${inR?'on':''}" data-sugsave="${p.id}">${inR?'✓ Guardado':'+ Guardar'}</button></div>`}).join('');
+}
+function renderStart(){
+  $('#sCanvas').innerHTML=`<div class="start">
+    <div class="k">EMPIEZA AQUÍ · 1 MINUTO</div>
+    <h2>¿Sobre qué quieres investigar?</h2>
+    <p class="lead">Responde tres preguntas simples. Con eso armamos tu investigación, te sugerimos papers y te guiamos capítulo por capítulo. Puedes cambiar todo después.</p>
+    <label class="fld"><span>1 · Tu tema</span><small>En una frase, ¿qué te interesa estudiar?</small><input id="stTema" value="${esc(S.draft.tema)}" placeholder="Ej.: Cómo el calentamiento está cambiando los glaciares de los Andes"></label>
+    <label class="fld"><span>2 · Tu pregunta</span><small>¿Qué quieres descubrir? Escríbelo como pregunta.</small><input id="stPreg" value="${esc(S.draft.preg)}" placeholder="Ej.: ¿Cuánto se han acelerado los glaciares de roca desde 2016?"></label>
+    <label class="fld"><span>3 · Tu objetivo</span><small>¿Qué vas a hacer para responderla? Empieza con un verbo.</small><input id="stObj" value="${esc(S.draft.obj)}" placeholder="Ej.: Medir la velocidad de los glaciares con imágenes satelitales"></label>
+    <h4 class="sh">Papers que podrían servirte</h4>
+    <div id="stSug">${sugHTML()}</div>
+    <div class="cnav"><button class="btn" id="stDemo">Ver un ejemplo ya escrito</button><button class="btn pri" id="stGo">Crear mi investigación →</button></div>
+  </div>`;
+}
+function startInsp(){
+  $('#sInsp').innerHTML=`<h4>Cómo funciona</h4>
+  <ol class="howto">
+    <li><b>Define tu tema</b><span>Tres preguntas, aquí al centro.</span></li>
+    <li><b>Reúne papers</b><span>Guárdalos desde el Daily Feed o sube tus PDF en Repositorio.</span></li>
+    <li><b>Lee y extrae</b><span>En Deep Reader, guarda las frases que te sirvan.</span></li>
+    <li><b>Escribe guiado</b><span>Cada capítulo trae preguntas, plantillas y un botón para citar.</span></li>
+    <li><b>Exporta</b><span>La bibliografía se arma sola con tus citas.</span></li>
+  </ol>
+  <h4>No necesitas saber investigar</h4>
+  <p class="qg">Cada punto explica qué responder y trae una plantilla con espacios ___ para completar. Si algo necesita respaldo, la app te avisa y te deja elegir el paper.</p>`;
+}
+$('#sCanvas').addEventListener('input',e=>{
+  const m={stTema:'tema',stPreg:'preg',stObj:'obj'}[e.target.id];if(!m)return;
+  S.draft[m]=e.target.value;if(m==='tema'){if(LIVE)liveSuggest();else $('#stSug').innerHTML=sugHTML()}
+});
+$('#sCanvas').addEventListener('click',e=>{
+  const t=e.target;
+  const sv=t.closest('[data-sugsave]');if(sv){toggleRepo(sv.dataset.sugsave);$('#stSug').innerHTML=sugHTML();renderRepo();return}
+  if(t.closest('[data-goto-repo]')){setMode('repo');return}
+  if(t.id==='stDemo'){S.started=true;S.studio=JSON.parse(JSON.stringify(SAMPLE.studio));S.proj=SAMPLE.proj;S.act='c1';save();renderStudio();toast('Ejemplo cargado · usa «Empezar otra investigación» para crear la tuya');return}
+  if(t.id==='stGo'){
+    const d=S.draft;if(!d.tema.trim()){toast('Escribe al menos tu tema');$('#stTema').focus();return}
+    S.started=true;S.proj=cap(d.tema.trim());S.studio={};
+    if(d.preg.trim())S.studio['c1.3']='Pregunta principal: '+d.preg.trim();
+    if(d.obj.trim())S.studio['c1.4']='Objetivo general: '+d.obj.trim()+'.';
+    S.act='c1';lastTA='c1.0';save();renderStudio();
+    toast('¡Investigación creada! Empieza por 1.1 · usa «Usar plantilla» si no sabes cómo partir');return;
+  }
+  if(t.id==='resetProj'){
+    if(t.dataset.armed){S.started=false;S.draft={tema:'',preg:'',obj:''};save();renderStudio();return}
+    t.dataset.armed='1';t.textContent='¿Seguro? Se borrará el texto actual · clic para confirmar';t.style.color='var(--warn)';
+    setTimeout(()=>{if(t.isConnected){delete t.dataset.armed;t.textContent='Empezar otra investigación';t.style.color=''}},4000);return;
+  }
+  const tp=t.closest('[data-tpl]');if(tp){const k=tp.dataset.tpl,ta=document.querySelector(`textarea[data-k="${k}"]`);if(ta&&TPL[k]){lastTA=k;insertAt(ta,TPL[k]);toast('Plantilla insertada · reemplaza cada ___ con tus datos')}return}
+},true);
+
+/* ---------- VISTA 4: REPOSITORIO (explorador + subida de PDF) ---------- */
+S.rcur=null;S.rsel=null;S.rq2='';S.rNewF=false;
+(S.up||[]).forEach(p=>{if(p.status==='parsing')p.status='err';if(!byId(p.id))P.push(p)});
+const rvPapers=()=>{const q=norm(S.rq2);return S.repo.map(byId).filter(p=>p&&(!S.rcur||(S.tags[p.id]||'Sin carpeta')===S.rcur)&&(!q||norm(p.t+' '+p.a.join(' ')+' '+p.j+' '+(p.fname||'')).includes(q)))};
+function renderRV(){
+  const F=folders();
+  $('#rvNav').innerHTML=`<div class="ti root ${!S.rcur?'sel':''}" style="--lv:0" data-rf=""><span class="car o">▶</span>${ICON.drive}<span class="nm">Repositorio</span><span class="ct">${S.repo.length}</span></div>
+    ${F.map(f=>{const n=S.repo.filter(id=>(S.tags[id]||'Sin carpeta')===f).length;return `<div class="ti ${S.rcur===f?'sel':''}" style="--lv:1" data-rf="${esc(f)}"><span class="car"></span>${S.rcur===f?ICON.foldO:ICON.fold}<span class="nm">${esc(f)}</span><span class="ct">${n}</span></div>`}).join('')}
+    ${S.rNewF?`<div class="newf"><input id="rvNewIn" placeholder="Nombre de la carpeta" maxlength="40" aria-label="Nombre de la nueva carpeta"><button class="btn sm pri" id="rvNewOk">Crear</button></div>`:`<button class="btn sm" id="rvNew" style="margin:10px 6px">＋ Nueva carpeta</button>`}
+    <p class="mono navtip">Arrastra un paper sobre una carpeta para moverlo.</p>`;
+  const ps=rvPapers(),where=S.rcur||'Sin carpeta';
+  $('#rvCrumb').innerHTML=`${ICON.drive}<button data-rf="">Repositorio</button>${S.rcur?`<span>›</span>${ICON.foldO}<button data-rf="${esc(S.rcur)}">${esc(S.rcur)}</button>`:''}<span class="mono" style="margin-left:auto;color:var(--dim)">${ps.length} elemento${ps.length===1?'':'s'}</span>`;
+  $('#rvList').innerHTML=`<div class="rv-head"><span>Nombre</span><span>Revista</span><span>Año</span><span>Extractos</span><span>Origen</span></div>
+    ${ps.map(p=>{const ex=S.ex.filter(x=>x.pid===p.id).length;return `<div class="rv-row ${S.rsel===p.id?'sel':''}" data-rp="${p.id}" draggable="true" title="${esc(p.t)}"><span class="nm">${ICON.doc}<span>${esc(p.t)}</span></span><span class="m">${esc(p.j)||'—'}</span><span class="m">${esc(yr(p))}</span><span class="m">${ex||'—'}</span><span class="m ${p.u?'up':''}">${p.u?(p.status==='parsing'?'Leyendo…':'PDF subido'):'Daily Feed'}</span></div>`}).join('')}
+    ${ps.length?'':`<div class="emptyrv">${S.rq2?'Nada coincide con tu búsqueda.':'Esta carpeta está vacía.'}</div>`}
+    <button class="dropzone" id="rvDrop"><b>Arrastra tus PDF aquí</b><span>o haz clic para elegirlos · se guardarán en «${esc(where)}»</span></button>
+    <div class="rv-over">Suelta los PDF para subirlos a «${esc(where)}»</div>`;
+  renderRVDet();
+}
+function renderRVDet(){
+  const p=byId(S.rsel);
+  if(!p||!S.repo.includes(p.id)){
+    const n=S.rcur?S.repo.filter(id=>(S.tags[id]||'Sin carpeta')===S.rcur).length:S.repo.length;
+    $('#rvDet').innerHTML=`<h4>Detalles</h4><p class="qg"><b style="color:var(--ink)">${esc(S.rcur||'Repositorio')}</b> · ${n} paper${n===1?'':'s'}</p>
+      <h4>¿Qué puedes hacer aquí?</h4><ol class="howto"><li><b>Subir tus PDF</b><span>Papers que descargaste de Google Scholar, de tu universidad o que te pasó tu profesor.</span></li><li><b>Ordenar en carpetas</b><span>Por ejemplo, una carpeta por capítulo o por subtema.</span></li><li><b>Guardar extractos</b><span>Las frases que quieras citar; luego las insertas en Research Studio con un clic.</span></li></ol>
+      ${S.rcur&&S.rcur!=='Sin carpeta'&&!n?`<button class="btn sm" id="rvDelF">Eliminar carpeta vacía</button>`:''}`;
+    return;
+  }
+  const ex=S.ex.filter(x=>x.pid===p.id),F=folders();
+  const fld=(k,l,v,ph)=>`<label class="fld"><span>${l}</span><input data-pf="${k}" value="${esc(v||'')}" placeholder="${esc(ph)}"></label>`;
+  $('#rvDet').innerHTML=`<h4>Detalles</h4>
+    ${p.u?`<div class="mono" style="color:var(--acc)">PDF subido · ${esc(p.fname||'')} · ${p.pages?p.pages+' pág. · ':''}${Math.max(1,Math.round((p.size||0)/1024))} KB</div>
+      ${p.status==='parsing'?'<p class="qg">Leyendo el PDF para detectar título, autores y DOI…</p>':p.status==='err'?'<p class="qg" style="color:var(--warn)">No pudimos leer el texto del PDF. Completa los datos a mano.</p>':'<p class="qg">Revisa los datos detectados y corrígelos si hace falta: se usan para citar.</p>'}
+      ${fld('t','Título',p.t,'Título del paper')}${fld('a','Autores (separados por coma)',p.a.join(', '),'Ej.: Ana Pérez, John Smith')}
+      <div class="fld2">${fld('y','Año',p.y,'2024')}${fld('j','Revista',p.j==='PDF subido'?'':p.j,'Ej.: Science')}</div>
+      ${fld('doi','DOI',p.doi,'10.xxxx/xxxxx')}
+      <label class="fld"><span>Hallazgo principal</span><small>En una frase, ¿qué encontró este paper? Así podrás citarlo.</small><textarea data-pf="find" placeholder="Ej.: los glaciares de roca se aceleraron un 60 % desde 2016">${esc(p.find)}</textarea></label>
+      ${p.abs?`<details class="xd"><summary>Abstract detectado</summary><p>${esc(p.abs)}</p></details>`:''}
+      ${p.text?`<details class="xd"><summary>Texto extraído de las primeras páginas</summary><p>${esc(p.text.slice(0,3000))}</p></details>`:''}`
+    :`<div class="mono" style="color:var(--cyan)">${esc(p.j)} · ${fmt(p.d)}</div><div class="t">${esc(p.t)}</div><p class="qg">${esc(p.a.join(', '))}</p><p class="qg"><b style="color:var(--ink)">Hallazgo:</b> ${esc(cap(p.find))}.</p>`}
+    <div class="row2"><button class="btn sm pri" data-rv-cite="${p.id}">Usar en mi investigación</button>${p.u?'':`<button class="btn sm" data-rv-read="${p.id}">Abrir en Deep Reader</button>`}</div>
+    <div class="row2"><label class="mono" for="rvMv" style="color:var(--dim)">Mover a</label><select id="rvMv" data-rv-mv="${p.id}">${F.map(f=>`<option ${f===(S.tags[p.id]||'Sin carpeta')?'selected':''}>${esc(f)}</option>`).join('')}</select><button class="btn sm" data-rv-del="${p.id}" style="margin-left:auto">Quitar</button></div>
+    <h4 style="margin-top:16px">Extractos · ${ex.length}</h4>
+    ${ex.map(x=>`<div class="exrow" style="--c:${SEC[x.sec].c}"><i></i><span>${esc(x.text)}<span class="mono">${SEC[x.sec].n} · <button class="linkbtn" data-rv-delex="${x.id}">Eliminar</button></span></span></div>`).join('')||'<p class="qg">Aún no hay extractos.</p>'}
+    <div class="addex"><textarea id="rvExT" placeholder="Pega o escribe una frase del paper que quieras citar…"></textarea><div class="row2"><select id="rvExS" aria-label="Sección del paper">${['abs','intro','res','disc','meth'].map(k=>`<option value="${k}">${SEC[k].n}</option>`).join('')}</select><button class="btn sm" id="rvExAdd">Guardar extracto</button></div></div>`;
+}
+function rvCreateFolder(){const v=(($('#rvNewIn')||{}).value||'').trim();S.rNewF=false;if(v&&!S.folders.includes(v)){S.folders.push(v);S.rcur=v;S.rsel=null;save();toast('Carpeta creada: '+v)}renderRV()}
+$('#repoV').addEventListener('click',e=>{
+  const t=e.target;
+  if(t.closest('#rvUp')||t.closest('#rvDrop')){$('#upIn').click();return}
+  if(t.id==='rvNew'||t.closest('#rvNew2')){S.rNewF=true;renderRV();setTimeout(()=>{const i=$('#rvNewIn');if(i)i.focus()},0);return}
+  if(t.id==='rvNewOk'){rvCreateFolder();return}
+  if(t.id==='rvDelF'){S.folders=S.folders.filter(f=>f!==S.rcur);S.rcur=null;save();renderRV();return}
+  if(t.id==='rvExAdd'){const v=$('#rvExT').value.trim();if(v.length<10){toast('Escribe un extracto un poco más largo');return}S.ex.unshift({id:'e'+Date.now(),pid:S.rsel,sec:$('#rvExS').value,text:v.slice(0,400)});save();renderRV();toast('Extracto guardado · úsalo en Research Studio');return}
+  const rf=t.closest('[data-rf]');if(rf){S.rcur=rf.dataset.rf||null;S.rsel=null;renderRV();return}
+  const ct=t.closest('[data-rv-cite]');if(ct){const p=byId(ct.dataset.rvCite);setMode('studio');if(!S.started){toast('Primero crea tu investigación: responde las 3 preguntas');return}insertPaper(p.id);if(p.u&&!p.a.length)setTimeout(()=>toast('Falta el autor de ese PDF: complétalo en Repositorio para que la cita quede bien'),2100);return}
+  const rd=t.closest('[data-rv-read]');if(rd){openReader(rd.dataset.rvRead);return}
+  const dl=t.closest('[data-rv-del]');if(dl){toggleRepo(dl.dataset.rvDel);S.rsel=null;renderRV();return}
+  const dx=t.closest('[data-rv-delex]');if(dx){S.ex=S.ex.filter(x=>x.id!==dx.dataset.rvDelex);save();renderRV();return}
+  const row=t.closest('[data-rp]');if(row){S.rsel=row.dataset.rp;renderRV()}
+});
+$('#repoV').addEventListener('dblclick',e=>{const row=e.target.closest('[data-rp]');if(row&&!byId(row.dataset.rp).u)openReader(row.dataset.rp)});
+$('#repoV').addEventListener('keydown',e=>{if(e.target.id==='rvNewIn'){if(e.key==='Enter')rvCreateFolder();if(e.key==='Escape'){S.rNewF=false;renderRV()}}});
+$('#repoV').addEventListener('input',e=>{
+  if(e.target.id==='rvSearch'){S.rq2=e.target.value;renderRV();return}
+  const k=e.target.dataset.pf;if(!k)return;const p=byId(S.rsel);if(!p||!p.u)return;
+  const v=e.target.value;if(k==='a')p.a=v.split(',').map(s=>s.trim()).filter(Boolean);else if(k==='j')p.j=v;else p[k]=v;
+  save();const row=document.querySelector(`[data-rp="${p.id}"]`);if(row&&k==='t')row.querySelector('.nm span').textContent=v;
+});
+$('#repoV').addEventListener('change',e=>{const id=e.target.dataset.rvMv;if(!id)return;S.tags[id]=e.target.value;save();renderRV();toast('Movido a '+e.target.value)});
+$('#repoV').addEventListener('dragstart',e=>{const r=e.target.closest('[data-rp]');if(r){e.dataTransfer.setData('text/plain','afdp:'+r.dataset.rp);e.dataTransfer.effectAllowed='move'}});
+$('#repoV').addEventListener('dragover',e=>{
+  const files=[...(e.dataTransfer.types||[])].includes('Files');
+  const f=e.target.closest('#rvNav [data-rf]');
+  if(f&&f.dataset.rf&&!files){e.preventDefault();$$('#rvNav .dropt').forEach(x=>x.classList.remove('dropt'));f.classList.add('dropt');return}
+  if(files){e.preventDefault();$('#rvList').classList.add('dragging')}
+});
+$('#repoV').addEventListener('dragleave',e=>{if(!e.relatedTarget||!$('#repoV').contains(e.relatedTarget)){$('#rvList').classList.remove('dragging');$$('#rvNav .dropt').forEach(x=>x.classList.remove('dropt'))}});
+$('#repoV').addEventListener('drop',e=>{
+  e.preventDefault();$('#rvList').classList.remove('dragging');
+  if(e.dataTransfer.files&&e.dataTransfer.files.length){addUploads(e.dataTransfer.files);return}
+  const f=e.target.closest('#rvNav [data-rf]'),d=e.dataTransfer.getData('text/plain');
+  if(f&&f.dataset.rf&&d.startsWith('afdp:')){S.tags[d.slice(5)]=f.dataset.rf;save();toast('Movido a '+f.dataset.rf)}
+  renderRV();
+});
+$('#upIn').addEventListener('change',e=>{if(e.target.files.length)addUploads(e.target.files);e.target.value=''});
+let pdfLib=null;
+function loadPdfJs(){
+  if(pdfLib)return Promise.resolve(pdfLib);
+  return new Promise((res,rej)=>{const s=document.createElement('script');s.src='https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js';
+    s.onload=()=>{try{window.pdfjsLib.GlobalWorkerOptions.workerSrc='https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';pdfLib=window.pdfjsLib;res(pdfLib)}catch(err){rej(err)}};
+    s.onerror=rej;document.head.appendChild(s)});
+}
+async function parsePdf(file,p){
+  try{
+    const lib=await loadPdfJs(),doc=await lib.getDocument({data:await file.arrayBuffer()}).promise;p.pages=doc.numPages;
+    let info={};try{info=(await doc.getMetadata()).info||{}}catch(err){}
+    let text='',big=[],max=0;
+    for(let i=1;i<=Math.min(3,doc.numPages);i++){
+      const items=(await (await doc.getPage(i)).getTextContent()).items;
+      if(i===1){items.forEach(it=>{const s=Math.hypot(it.transform[0],it.transform[1]);if(it.str.trim()&&s>max)max=s});big=items.filter(it=>it.str.trim()&&Math.hypot(it.transform[0],it.transform[1])>=max*.92).map(it=>it.str)}
+      text+=items.map(it=>it.str).join(' ')+' ';
+    }
+    text=text.replace(/\s+/g,' ').trim();p.text=text.slice(0,6000);
+    const guess=big.join(' ').replace(/\s+/g,' ').trim();
+    if(info.Title&&String(info.Title).trim().length>8)p.t=String(info.Title).trim();else if(guess.length>=10&&guess.length<260)p.t=guess;
+    if(info.Author&&String(info.Author).trim())p.a=String(info.Author).split(/[,;]|\sand\s|\sy\s/).map(s=>s.trim()).filter(x=>x&&!/^(anonymous|unknown|user|admin|author|microsoft|desconocido)$/i.test(x)).slice(0,10);
+    const dm=text.match(/10\.\d{4,9}\/[^\s"<>]+/);if(dm)p.doi=dm[0].replace(/[.,;)\]]+$/,'');
+    const ym=text.match(/\b(?:19|20)\d{2}\b/);if(ym)p.y=ym[0];
+    const am=text.match(/abstract[:.\s—-]+(.{80,1400}?)(?=\s(?:introduction|keywords|key words|1\.?\s+introduction|background|resumen)\b)/i);if(am)p.abs=am[1].trim();
+    p.status='ok';
+  }catch(err){p.status='err'}
+  save();if(S.mode==='repo')renderRV();
+}
+function addUploads(files){
+  const fl=[...files].filter(f=>/pdf$/i.test(f.type)||/\.pdf$/i.test(f.name));
+  if(!fl.length){toast('Solo se aceptan archivos PDF');return}
+  const folder=S.rcur||'Sin carpeta';
+  fl.forEach((f,i)=>{
+    const p={id:'u'+Date.now().toString(36)+i,u:1,t:f.name.replace(/\.pdf$/i,'').replace(/[_-]+/g,' '),a:[],inst:'',j:'',d:TODAY,y:'',area:'Subido',q:'—',sum:'',find:'',doi:'',fname:f.name,size:f.size,pages:0,text:'',abs:'',status:'parsing',st:[0,0,0,0,0]};
+    S.up.push(p);P.push(p);S.repo.push(p.id);S.tags[p.id]=folder;parsePdf(f,p);
+  });
+  S.rsel=S.up[S.up.length-1].id;save();renderRV();
+  toast(`${fl.length} PDF subido${fl.length>1?'s':''} a «${folder}» · leyendo su contenido…`);
+}
+const baseOpenReader=openReader;
+openReader=function(id){
+  const p=byId(id);
+  if(p&&p.u){S.rsel=id;S.rcur=S.tags[id]||'Sin carpeta';setMode('repo');toast('Los PDF subidos se revisan en Repositorio');return}
+  return baseOpenReader(id);
+};
+
+/* ---------- MODO EN VIVO: datos reales desde el servidor AllFirstDiscovery (OpenAlex) ---------- */
+const API=((document.querySelector('meta[name="afd-api"]')||{}).content||'')+'/api';
+let LIVE=false;
+Object.assign(S,{cal:{},calMonth:null,feedIds:[],feedOffset:0,facets:null,days:[],total:0,sugLive:[],kLive:[],health:null});
+async function api(path,opts){
+  const r=await fetch(API+path,opts);
+  const body=await r.json().catch(()=>({}));
+  if(!r.ok)throw new Error(body.error||('Error '+r.status));
+  return body;
+}
+const sents=t=>((t||'').match(/[^.!?]+(?:[.!?]+|$)/g)||[]).map(s=>s.trim()).filter(s=>s.length>2);
+const pickSent=(t,re)=>sents(t).find(s=>re.test(s))||'';
+const RX={
+  find:/\b(we (found|find|show|demonstrate|report|observed?|reveal)|results? (show|indicate|suggest|reveal|demonstrate)|here,? we|our (results|findings|data)|found that|show(s|ed)? that|revealed?)\b/i,
+  aim:/\b(aim|objective|purpose|goal|we (investigate|examine|assess|evaluate|explore|propose|present|develop)|this (study|paper|work))\b/i,
+  meth:/\b(using|we used|was used|were used|data from|sample|cohort|participants|measured|conducted|analy[sz]ed|model|survey|experiment|method)\b/i,
+  intro:/\b(however|remain|unknown|unclear|little is known|gap|limited|challenge|although|despite|crucial|important)\b/i,
+  res:/(\d|%|\b(increase|decrease|significant|higher|lower|improv|reduc|associated|correlat)\w*)/i,
+  disc:/\b(suggest|implicat|indicate|may|could|potential|future|highlight|conclude|support)\w*/i
+};
+const keyFinding=a=>pickSent(a,RX.find)||sents(a).slice(-2)[0]||sents(a)[0]||'';
+const tierLabel=t=>t==='Top 1%'?'Top 1% (est.)':t&&t!=='—'?t+' (est.)':'';
+function fromWork(w){
+  const a=(w.authors||[]).map(x=>x.name).filter(Boolean);
+  const insts=[...new Set((w.authors||[]).flatMap(x=>x.institutions||[]))];
+  const abs=w.abstract||'';
+  const p={id:w.id,real:1,j:w.source_name||'Sin revista',d:w.publication_date,area:w.topic_field||'Sin área',topic:w.topic||'',
+    q:w.impact_tier||'—',t:w.title,a,inst:insts.slice(0,2).join(' · '),insts,sum:sents(abs).slice(0,2).join(' ').slice(0,360),
+    abs,find:keyFinding(abs),doi:w.doi||'',cited:w.cited_by_count||0,oa:!!w.is_oa,oaStatus:w.oa_status,oaUrl:w.oa_url,
+    pdf:w.pdf_url,url:w.landing_url||(w.doi?'https://doi.org/'+w.doi:''),license:w.license,fulltext:!!w.fulltext_possible,
+    kw:w.keywords||[],refsN:w.referenced_works_count||0,st:[0,0,0,0,0]};
+  const i=P.findIndex(x=>x.id===p.id);if(i>=0)Object.assign(P[i],p);else P.push(p);
+  return byId(p.id);
+}
+const slimPaper=p=>({id:p.id,real:1,j:p.j,d:p.d,area:p.area,q:p.q,t:p.t,a:p.a,inst:p.inst,sum:p.sum,abs:(p.abs||'').slice(0,1500),find:p.find,doi:p.doi,url:p.url,oa:p.oa,fulltext:p.fulltext,st:[0,0,0,0,0]});
+const safeUrl=u=>/^https:\/\//i.test(u||'')?u:'';
+const ext=(u,label)=>safeUrl(u)?`<a href="${esc(u)}" target="_blank" rel="noopener">${label} ↗</a>`:'';
+
+function ensureCal(month){
+  if(S.calMonth===month)return;S.calMonth=month;
+  api('/calendar?month='+month).then(d=>{S.cal=d.days||{};renderDate()}).catch(()=>{});
+}
+function renderSideLive(){
+  const f=S.facets||{sources:[],fields:[],tiers:{all:0,q1:0,top:0}};
+  const hasFilter=S.fj.size||S.fa.size||S.fq!=='all';
+  const dlab=d=>d===TODAY?'Hoy · '+fmt(d):d===addDay(TODAY,-1)?'Ayer · '+fmt(d):fmt(d);
+  $('#side').innerHTML=`
+    ${S.q2.trim()?'':`<h4>Fecha de publicación</h4>${(S.days||[]).map(x=>`<button class="row ${x.date===S.date?'on':''}" data-date="${x.date}">${dlab(x.date)}<span class="ct">${x.count.toLocaleString('es-CL')}</span></button>`).join('')}`}
+    <h4>Revistas · por impacto ${hasFilter?'<button id="clrF">Limpiar</button>':''}</h4>
+    ${f.sources.length?f.sources.map(s=>`<button class="row ${S.fj.has(s.id)?'on':''}" data-j="${esc(s.id)}" title="${esc(s.name||'')}"><span class="chk"></span><span style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${esc(s.name||s.id)}</span>${s.tier?`<span class="tgm">${esc(s.tier)}</span>`:''}<span class="ct">${s.count}</span></button>`).join(''):'<p class="mono navtip">Sin revistas para esta selección.</p>'}
+    <h4>Área disciplinaria</h4>
+    <div class="chips">${f.fields.map(a=>`<button class="chip ${S.fa.has(a.name)?'on':''}" data-a="${esc(a.name)}">${esc(a.name)} · ${a.count}</button>`).join('')||'<span class="mono navtip">—</span>'}</div>
+    <h4>Impacto estimado</h4>
+    ${[['all','Todas las revistas',f.tiers.all],['q1','Q1 (est.)',f.tiers.q1],['top','Top 1% (est.)',f.tiers.top]].map(([k,l,n])=>`<button class="row ${S.fq===k?'on':''}" data-q="${k}"><span class="chk" style="border-radius:50%"></span>${l}<span class="ct">${(n||0).toLocaleString('es-CL')}</span></button>`).join('')}
+    <p class="mono navtip" style="margin-top:8px">Impacto estimado = percentil del promedio de citas a 2 años de cada revista (OpenAlex). No equivale a los cuartiles oficiales JCR o SJR.</p>
+    <button class="repo-cta" id="toRepo"><span>Repositorio curado</span><span class="mono">${S.repo.length} papers →</span></button>
+    <p class="mono navtip" style="margin-top:12px">Datos: OpenAlex (CC0) · ${S.health?S.health.totalWorks.toLocaleString('es-CL'):'—'} papers en la base</p>`;
+}
+function cardLive(p){
+  const inR=S.repo.includes(p.id);
+  return `<article class="card" data-id="${esc(p.id)}">
+    <div class="meta"><span class="jb">${esc(p.j)}</span><span>${fmt(p.d)}</span>${p.doi?`<span>doi:${esc(p.doi)}</span>`:''}${tierLabel(p.q)?`<span class="qb" title="Impacto estimado con OpenAlex">${esc(tierLabel(p.q))}</span>`:''}</div>
+    <h3 data-open>${esc(p.t)}</h3>
+    <p class="au">${esc(p.a.slice(0,3).join(', '))}${p.a.length>3?' et al.':''}${p.inst?` · <span>${esc(p.inst)}</span>`:''}</p>
+    <div class="tgs">${p.oa?'<span class="tg ok">Acceso abierto</span>':'<span class="tg">Acceso restringido</span>'}${p.fulltext?'<span class="tg ft">Texto completo · anatomía subrayada</span>':'<span class="tg">Solo abstract</span>'}<span class="tg">${p.cited} citas</span>${p.refsN?`<span class="tg">${p.refsN} referencias</span>`:''}</div>
+    <p class="sum">${esc(p.sum||'OpenAlex no tiene el abstract de este paper.')}</p>
+    <div class="acts">
+      <button class="btn pri" data-open>Analizar en pantalla dividida</button>
+      <button class="btn ${inR?'on':''}" data-save>${inR?'✓ En repositorio':'+ Repositorio'}</button>
+      <span class="area">${esc(p.area)}</span>
+    </div>
+  </article>`;
+}
+let feedSeq=0;
+async function renderFeedLive(append=false){
+  const seq=++feedSeq,q=S.q2.trim();
+  if(!append){S.feedOffset=0;$('#cards').className='cards'+(S.layout==='grid'?' grid':'');if($('#cards .card'))$('#cards').style.opacity=.5;else $('#cards').innerHTML='<div class="empty">Cargando publicaciones…</div>'}
+  const params=new URLSearchParams({limit:30,offset:S.feedOffset});
+  if(S.fj.size)params.set('sources',[...S.fj].join(','));
+  if(S.fa.size)params.set('fields',[...S.fa].join(','));
+  if(S.fq!=='all')params.set('tier',S.fq);
+  let data;
+  try{if(q.length>=2){params.set('q',q);data=await api('/search?'+params)}else{params.set('date',S.date);data=await api('/feed?'+params)}}
+  catch(e){if(seq!==feedSeq)return;$('#cards').style.opacity='';$('#cards').innerHTML=`<div class="empty">No se pudo cargar: ${esc(e.message)}<br><br><button class="btn" id="retryFeed">Reintentar</button></div>`;$('#retryFeed').onclick=()=>renderFeedLive();return}
+  if(seq!==feedSeq)return;
+  const ps=data.works.map(fromWork);
+  S.feedIds=append?S.feedIds.concat(ps.map(p=>p.id)):ps.map(p=>p.id);
+  S.facets=data.facets;if(data.days)S.days=data.days;S.total=data.total;
+  renderSideLive();
+  $('#fEyebrow').textContent=q?`RESULTADOS PARA «${q.toUpperCase()}» — TODAS LAS FECHAS`:'PUBLICACIONES DEL '+fmt(S.date).toUpperCase();
+  $('#fStats').innerHTML=`<b>${data.total.toLocaleString('es-CL')}</b> papers ${q?'encontrados':'publicados este día'} · <b>${(data.facets.tiers.q1||0).toLocaleString('es-CL')}</b> en revistas Q1 (est.) · <b>${(data.facets.tiers.top||0).toLocaleString('es-CL')}</b> Top 1%${data.live?' · incluye resultados recién traídos de OpenAlex':''}${data.liveError?` · <span style="color:var(--warn)">${esc(data.liveError)}</span>`:''}`;
+  const more=S.feedIds.length<data.total?`<button class="btn" id="moreFeed" style="justify-self:center;margin:6px auto">Cargar 30 más · ${S.feedIds.length.toLocaleString('es-CL')} de ${data.total.toLocaleString('es-CL')}</button>`:'';
+  $('#cards').style.opacity='';
+  if(append){$('#moreFeed')?.remove();$('#cards').insertAdjacentHTML('beforeend',ps.map(cardLive).join('')+more)}
+  else $('#cards').innerHTML=ps.length?ps.map(cardLive).join('')+more:`<div class="empty">${q?`No encontramos papers para «${esc(q)}». La mayoría de los papers están en inglés: prueba con términos en inglés (p. ej. «rock glacier»).`:`Aún no hay papers con fecha ${fmt(S.date)} en la base. La ingesta corre cada día; prueba con una fecha anterior.`}${!q&&S.health&&S.health.latestDate?`<br><br><button class="btn pri" id="goLatest">Ir al ${fmt(S.health.latestDate)}</button>`:''}</div>`;
+  const gl=$('#goLatest');if(gl)gl.onclick=()=>setDate(S.health.latestDate);
+  const mb=$('#moreFeed');if(mb)mb.onclick=()=>{S.feedOffset+=30;mb.disabled=true;mb.textContent='Cargando…';renderFeedLive(true)};
+}
+
+/* Deep Reader con texto real */
+const KLAB={intro:'Introduction',meth:'Methods',res:'Results',disc:'Discussion'};
+function buildRealDoc(p,det,ft,ai){
+  const w=det.work,cnt={};
+  const H=(k,inner,tag='p',cls='')=>{const i=cnt[k]=(cnt[k]??-1)+1;return `<${tag} class="hl ${cls}" id="r-${k}-${i}" data-sec="${k}" style="--c:${SEC[k].c}">${inner}</${tag}>`};
+  const J=(id,l='↗')=>`<button class="jump" data-jump="r-${id}">${l}</button>`;
+  const ok=ft&&ft.status==='ok';
+  const loading=!ft&&w.fulltext_possible;
+  let right=`<div class="doc">${H('title',`<div class="dmeta">${esc(p.j)} · ${fmt(p.d)}${p.doi?` · ${ext('https://doi.org/'+p.doi,'doi:'+esc(p.doi))}`:''}${w.license?` · ${esc(w.license.toUpperCase())}`:''}</div><h1>${esc(p.t)}</h1><p class="auth">${esc(p.a.join(', '))}</p>${p.insts.length?`<p class="inst">${esc(p.insts.slice(0,5).join(' · '))}</p>`:''}`,'header')}
+    <h2 style="--c:${SEC.abs.c}">Abstract</h2>${H('abs',esc(p.abs||'OpenAlex no tiene el abstract de este paper.'))}`;
+  const secs=ok?ft.sections:[];
+  if(ok){
+    secs.forEach(s=>{right+=`<h2 style="--c:${SEC[s.kind].c}">${esc(KLAB[s.kind])}${s.heading?' · '+esc(s.heading):''}</h2>`;s.paragraphs.forEach(par=>{right+=H(s.kind,esc(par))})});
+    if(ft.figures.length){right+=`<h2 style="--c:${SEC.res.c}">Figures & Tables</h2>`;ft.figures.forEach(f=>{right+=H('res',`<figcaption><b>${esc(f.label||(f.table?'Tabla':'Figura'))}.</b> ${esc(f.caption)}</figcaption>`,'figure','dfig')})}
+  }else{
+    const links=[ext(p.url,'Leer en la revista'),ext(p.pdf||p.oaUrl,'PDF de acceso abierto')].filter(Boolean).join(' · ');
+    right+=`<div class="ftnote">${loading?'Cargando el texto completo…':ft&&ft.status==='restricted'?'El texto completo existe, pero su licencia no permite mostrarlo aquí. Puedes leerlo en la fuente original.':'Este paper no tiene texto completo abierto disponible. Las secciones se infieren solo del abstract.'}${links?`<br>${links}`:''}</div>`;
+  }
+  const refsList=ok&&ft.refs.length?ft.refs.map(r=>({title:r.title,year:r.year,venue:r.venue,first_author:(r.authors||[])[0],doi:r.doi})):det.references;
+  right+=`<h2 style="--c:${SEC.ref.c}">References</h2>${H('ref',refsList.length?`<ol class="refs">${refsList.map(r=>`<li>${esc(r.first_author?r.first_author+(r.first_author.includes(' ')?'':'')+' et al. ':'')}${esc(r.title||'Sin título')}${r.venue?`. <i>${esc(r.venue)}</i>`:''}${r.year?` (${esc(String(r.year))})`:''}${r.doi?` ${ext('https://doi.org/'+r.doi,'doi')}`:''}</li>`).join('')}</ol>`:'Sin referencias registradas en OpenAlex.','div')}</div>`;
+
+  const bySec=k=>secs.filter(s=>s.kind===k);
+  const parasOf=k=>{let i=-1;const out=[];secs.forEach(s=>s.paragraphs.forEach(par=>{if(s.kind===k){i++;out.push([i,par,s.heading])}}));return out};
+  const fromAbs=re=>sents(p.abs).filter(s=>re.test(s)).slice(0,3);
+  const absList=(re,label)=>{const l=fromAbs(re);return l.length?`<p class="qg" style="margin:0 0 6px">${label}</p><ul class="kl">${l.map(s=>`<li>${esc(s)} ${J('abs-0')}</li>`).join('')}</ul>`:'<p class="qg">El abstract no menciona este punto.</p>'};
+  const noFt=`<p class="qg" style="margin:0 0 8px">${loading?'Cargando texto completo…':'Sin texto completo: esto es lo que dice el abstract.'}</p>`;
+  const secBlock=(k,re)=>{const ps=parasOf(k);if(!ps.length)return noFt+absList(re,'Frases del abstract relacionadas:');
+    const heads=[...new Set(bySec(k).map(s=>s.heading).filter(Boolean))];
+    return `${heads.length?`<p class="qg" style="margin:0 0 6px">Apartados: ${esc(heads.join(' · '))}</p>`:''}<ul class="kl">${ps.slice(0,12).map(([i,par])=>`<li>${esc(sents(par)[0]||par.slice(0,200))} ${J(k+'-'+i)}</li>`).join('')}</ul>${ps.length>12?`<p class="qg">…y ${ps.length-12} párrafos más en el texto.</p>`:''}`};
+  const L={
+    title:`<dl><div class="kv"><dt>Propone</dt><dd>${esc(p.find||'—')}</dd></div><div class="kv"><dt>Autores</dt><dd>${esc(p.a.join(', ')||'—')}</dd></div>${p.insts.length?`<div class="kv"><dt>Instituciones</dt><dd>${esc(p.insts.slice(0,6).join(' · '))}</dd></div>`:''}<div class="kv"><dt>Publicación</dt><dd><span class="badge">${esc(p.j)}</span> ${tierLabel(p.q)?`<span class="qb">${esc(tierLabel(p.q))}</span>`:''} ${p.doi?`<span class="mono">doi:${esc(p.doi)}</span>`:''}</dd></div><div class="kv"><dt>Impacto</dt><dd>${p.cited} citas recibidas · ${p.refsN} referencias${w.source_citedness?` · revista con ${Number(w.source_citedness).toFixed(1)} citas promedio a 2 años`:''}</dd></div><div class="kv"><dt>Área</dt><dd>${esc([p.area,p.topic].filter(Boolean).join(' › '))}</dd></div><div class="kv"><dt>Acceso</dt><dd>${p.oa?'Abierto':'Restringido'}${w.license?' · '+esc(w.license):''} ${ext(p.url,'fuente')}</dd></div></dl>`,
+    abs:`<dl><div class="kv"><dt>Hallazgo central</dt><dd>${esc(p.find||'—')} ${p.abs?J('abs-0'):''}</dd></div><div class="kv"><dt>Objetivo</dt><dd>${esc(pickSent(p.abs,RX.aim)||'—')}</dd></div><div class="kv"><dt>Cómo lo hicieron</dt><dd>${esc(pickSent(p.abs,RX.meth)||'—')}</dd></div>${p.kw.length?`<div class="kv"><dt>Palabras clave</dt><dd>${esc(p.kw.join(', '))}</dd></div>`:''}</dl>`,
+    intro:secBlock('intro',RX.intro),
+    res:secBlock('res',RX.res)+(ok&&ft.figures.length?`<p class="qg" style="margin:10px 0 6px">Figuras y tablas</p><ul class="kl">${ft.figures.map((f,i)=>`<li><b>${esc(f.label||'Figura')}</b> ${esc(f.caption.slice(0,220))}</li>`).join('')}</ul>`:''),
+    disc:secBlock('disc',RX.disc),
+    meth:(()=>{const ps=parasOf('meth');if(!ps.length)return noFt+absList(RX.meth,'Lo que el abstract dice del método:');return `<ol class="steps">${ps.slice(0,14).map(([i,par])=>`<li><span>${esc(sents(par).slice(0,2).join(' '))} ${J('meth-'+i)}</span></li>`).join('')}</ol>`})(),
+    ref:`<p class="qg" style="margin:0 0 6px">${refsList.length} referencias${p.refsN>refsList.length?` (se muestran ${refsList.length} de ${p.refsN})`:''}</p><ul class="reflist">${refsList.slice(0,25).map((r,i)=>`<li><span class="badge">${i+1}</span><span>${esc(r.title||'Sin título')}${r.year?` (${esc(String(r.year))})`:''}${r.venue?` · <i>${esc(r.venue)}</i>`:''}</span></li>`).join('')}</ul>`
+  };
+  if(ai){for(const k of ORDER){const pts=ai.content[k]||[];if(pts.length)L[k]=`<div class="aibadge">Análisis generado por IA · verifícalo en el paper</div><dl>${pts.map(x=>`<div class="kv"><dt>${esc(x.etiqueta||'—')}</dt><dd>${esc(x.texto)}</dd></div>`).join('')}</dl><details class="xd"><summary>Ver extracción automática del texto</summary><div style="padding:0 10px 10px">${L[k]}</div></details>`}}
+  const banner=det.analysis.enabled?`<div class="aibar"><span>${ai?'Mostrando análisis con IA':'Extracción automática de frases clave del paper.'}</span>${ai?'':`<button class="btn sm pri" id="aiGo">${det.analysis.cached?'Ver análisis con IA':'Generar análisis con IA'}</button>`}</div>`:`<div class="aibar"><span>Extracción automática de frases clave del paper.${ok?'':' Para ver la anatomía completa se necesita texto completo abierto.'}</span></div>`;
+  return {right,L,banner};
+}
+let liveCtx=null;
+function paintLive(fresh){
+  const {p,det,ft,ai}=liveCtx,D=buildRealDoc(p,det,ft,ai);
+  $('#lpane').innerHTML=`<div class="lnav">${ORDER.map(k=>`<button data-k="${k}" style="--c:${SEC[k].c}"><i></i>${SEC[k].n}</button>`).join('')}</div>${D.banner}
+    <div class="blocks">${ORDER.map((k,i)=>`<section class="blk" id="l-${k}" data-k="${k}" style="--c:${SEC[k].c}"><div class="blk-h"><span class="n">0${i+1}</span><h3>${SEC[k].n}</h3><button class="btn sm" data-goto="${k}">Ir al texto ↗</button><span class="car">▾</span></div><div class="blk-b">${D.L[k]}<div class="blk-f"><button class="btn sm" data-ex="${k}">+ Enviar extracto al Repositorio</button></div></div></section>`).join('')}</div>`;
+  const rs=$('#rpane').scrollTop;$('#rpane').innerHTML=D.right;if(fresh){$('#rpane').scrollTop=0;$('#lpane').scrollTop=0;$('#rProgBar').style.width='0%'}else $('#rpane').scrollTop=rs;
+  if(robs)robs.disconnect();
+  robs=new IntersectionObserver(es=>{es.forEach(en=>{if(en.isIntersecting)activeSec(en.target.dataset.sec)})},{root:$('#rpane'),rootMargin:'-25% 0px -65% 0px'});
+  $$('#rpane .hl').forEach(el=>robs.observe(el));activeSec('title');
+  const ag=$('#aiGo');if(ag)ag.onclick=async()=>{ag.disabled=true;ag.textContent='Analizando el paper…';try{const a=await api('/works/'+p.id+'/analysis',{method:'POST'});if(liveCtx&&liveCtx.p.id===p.id){liveCtx.ai=a;paintLive(false)}}catch(e){ag.disabled=false;ag.textContent='Reintentar análisis';toast(e.message)}};
+}
+async function openReaderLive(id){
+  S.cur=id;
+  const known=byId(id);
+  $('#rJ').textContent=known?known.j:'…';$('#rTitle').textContent=known?known.t:'Cargando paper…';updSave();
+  $('#lpane').innerHTML='<div class="blocks"><div class="empty">Cargando…</div></div>';$('#rpane').innerHTML='<div class="doc"><p class="qg">Cargando documento…</p></div>';
+  $('#reader').classList.add('on');S.mode='reader';markModes();location.hash='reader';
+  let det;try{det=await api('/works/'+encodeURIComponent(id))}catch(e){if(S.cur===id)$('#rpane').innerHTML=`<div class="doc"><p>No se pudo abrir el paper: ${esc(e.message)}</p></div>`;return}
+  if(S.cur!==id)return;
+  const p=fromWork(det.work);$('#rJ').textContent=p.j;$('#rTitle').textContent=p.t;updSave();
+  liveCtx={p,det,ft:null,ai:null};paintLive(true);
+  if(det.work.fulltext_possible){
+    let ft;try{ft=await api('/works/'+encodeURIComponent(id)+'/fulltext')}catch(e){ft={status:'error',sections:[],figures:[],refs:[]}}
+    if(S.cur===id&&liveCtx.p.id===id){liveCtx.ft=ft;paintLive(false)}
+  }
+}
+
+/* Búsquedas en vivo para el inicio guiado y ⌘K */
+const toOr=q=>{const w=norm(q).split(/[^a-z0-9ñ]+/).filter(x=>x.length>3&&!STOP.has(x)).slice(0,5);return w.length?w.join(' OR '):q};
+let sugT=null,kT=null;
+function liveSuggest(){
+  clearTimeout(sugT);const q=S.draft.tema.trim();
+  if(q.length<3){S.sugLive=[];const el=$('#stSug');if(el)el.innerHTML=sugHTML();return}
+  sugT=setTimeout(async()=>{try{const d=await api('/search?'+new URLSearchParams({q:toOr(q),limit:4}));S.sugLive=d.works.map(fromWork)}catch(e){S.sugLive=[]}const el=$('#stSug');if(el)el.innerHTML=sugHTML()},500);
+}
+function kLiveSearch(){
+  clearTimeout(kT);const q=$('#kIn').value.trim();
+  if(q.length<3){S.kLive=[];return}
+  kT=setTimeout(async()=>{try{const d=await api('/search?'+new URLSearchParams({q,limit:8,live:'0'}));S.kLive=d.works.map(fromWork)}catch(e){S.kLive=[]}if($('#kModal').classList.contains('on'))renderK()},300);
+}
+function updCardSave(card,id){const b=card.querySelector('[data-save]');if(!b)return;const on=S.repo.includes(id);b.classList.toggle('on',on);b.textContent=on?'✓ En repositorio':'+ Repositorio'}
+
+async function boot(){
+  try{
+    const ctl=new AbortController();const tm=setTimeout(()=>ctl.abort(),4000);
+    const r=await fetch(API+'/health',{signal:ctl.signal});clearTimeout(tm);
+    const h=r.ok?await r.json():null;
+    if(h&&h.ok){
+      LIVE=true;S.health=h;TODAY=new Date().toISOString().slice(0,10);S.date=h.latestDate||TODAY;
+      if(!S.hadSaved){S.repo=[];S.ex=[];S.tags={}}
+      Object.values(S.saved||{}).forEach(p=>{if(!byId(p.id))P.push(p)});
+      $('#fq').placeholder='Busca un tema en todas las fechas (mejor en inglés): «rock glacier», «bioleaching»…';
+    }
+  }catch(e){}
+  document.documentElement.dataset.live=LIVE?'1':'0';
+  if(!LIVE&&!$('#demoNote'))$('#fStats').insertAdjacentHTML('afterend','<div class="mono navtip" id="demoNote" style="padding:4px 0 0">Modo demostración: papers de ejemplo ficticios. Conecta el servidor para ver papers reales de OpenAlex.</div>');
+  renderDate();route();
+}
+
+/* ---------- Navegación & Búsqueda Rápida ---------- */
+function markModes(){$$('#modes button').forEach(b=>b.classList.toggle('on',b.dataset.m===S.mode))}
+function setMode(m){
+  if(m==='reader'){openReader(S.cur||(LIVE?S.feedIds[0]:filtered()[0]?.id)||'p1');return}
+  $('#reader').classList.remove('on');S.mode=m;markModes();
+  $('#feed').classList.toggle('on',m==='feed');$('#studio').classList.toggle('on',m==='studio');$('#repoV').classList.toggle('on',m==='repo');
+  if(m==='feed')renderFeed();if(m==='studio')renderStudio();if(m==='repo')renderRV();
+  if(location.hash!=='#'+m)location.hash=m;
+  setTimeout(()=>window.scrollTo(0,0),30);
+}
+addEventListener('load',()=>setTimeout(()=>window.scrollTo(0,0),60));
+$('#modes').onclick=e=>{const b=e.target.closest('button');if(b)setMode(b.dataset.m)};
+
+let kSel=0,kItems=[];
+function openK(){$('#kModal').classList.add('on');$('#kIn').value='';renderK();setTimeout(()=>$('#kIn').focus(),20)}
+function renderK(){
+  const q=$('#kIn').value.trim().toLowerCase();
+  const ps=(LIVE?S.kLive:P).filter(p=>LIVE||!q||(p.t+' '+p.a.join(' ')+' '+p.area+' '+p.j+' '+doi(p)).toLowerCase().includes(q)).slice(0,8).map(p=>({k:'p',id:p.id,m:p.u?'PDF':fmt(p.d),l:p.t}));
+  const cs=CH.filter(c=>q&&(c.t+' '+c.sub.map(s=>s[0]).join(' ')).toLowerCase().includes(q)).map(c=>({k:'c',id:c.id,m:'Capítulo',l:c.t}));
+  kItems=[...ps,...cs];kSel=0;
+  $('#kRes').innerHTML=kItems.length?kItems.map((x,i)=>`<button data-i="${i}" class="${i===0?'sel':''}"><span class="mono">${x.m}</span><span>${esc(x.l)}</span></button>`).join(''):'<div class="mono" style="padding:14px;color:var(--dim)">Sin resultados para esa búsqueda</div>';
+}
+function pickK(i){
+  const x=kItems[i];if(!x)return;$('#kModal').classList.remove('on');
+  if(x.k==='p'){const p=byId(x.id);if(S.date!==p.d){S.date=p.d;renderDate()}openReader(x.id)}
+  else{S.open[x.id]=true;S.act=x.id;setMode('studio');setTimeout(()=>document.querySelector(`.chap[data-c="${x.id}"]`)?.scrollIntoView({behavior:'smooth'}),30)}
+}
+$('#openK').onclick=openK;$('#kIn').oninput=()=>{renderK();if(LIVE)kLiveSearch()};
+$('#kRes').onclick=e=>{const b=e.target.closest('button');if(b)pickK(+b.dataset.i)};
+$('#kModal').onclick=e=>{if(e.target.id==='kModal')$('#kModal').classList.remove('on')};
+$('#xModal').onclick=e=>{if(e.target.id==='xModal')$('#xModal').classList.remove('on')};
+
+document.addEventListener('keydown',e=>{
+  if((e.metaKey||e.ctrlKey)&&e.key.toLowerCase()==='k'){e.preventDefault();openK();return}
+  if($('#kModal').classList.contains('on')){
+    if(e.key==='Escape')$('#kModal').classList.remove('on');
+    if(e.key==='ArrowDown'||e.key==='ArrowUp'){e.preventDefault();kSel=(kSel+(e.key==='ArrowDown'?1:-1)+kItems.length)%Math.max(1,kItems.length);$$('#kRes button').forEach((b,i)=>b.classList.toggle('sel',i===kSel))}
+    if(e.key==='Enter')pickK(kSel);return;
+  }
+  if(e.key==='Escape'){
+    if($('#xModal').classList.contains('on'))$('#xModal').classList.remove('on');
+    else if($('#pop').classList.contains('on'))$('#pop').classList.remove('on');
+    else if($('#reader').classList.contains('on'))setMode('feed');
+  }
+});
+
+function route(){const h=location.hash.slice(1);if(h==='studio')setMode('studio');else if(h==='repo')setMode('repo');else if(h==='reader')setMode('reader');else setMode('feed')}
+addEventListener('hashchange',()=>{const h=location.hash.slice(1)||'feed';if(h!==S.mode)route()});
+boot();
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,38 @@
+name: Ingesta diaria OpenAlex
+
+on:
+  schedule:
+    - cron: '15 6 * * *' # 06:15 UTC = 03:15 en Chile (horario de verano)
+  workflow_dispatch:
+    inputs:
+      days:
+        description: 'Días hacia atrás'
+        required: false
+        default: '7'
+
+concurrency:
+  group: ingesta
+  cancel-in-progress: false
+
+jobs:
+  ingest:
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    env:
+      DATABASE_URL: ${{ secrets.DATABASE_URL }}
+      OPENALEX_API_KEY: ${{ secrets.OPENALEX_API_KEY }}
+      CROSSREF_MAILTO: ${{ secrets.CROSSREF_MAILTO }}
+      # Plan gratuito de Neon (1 GB): mismas variables que en Render.
+      INGEST_KEEP_TIERS: 'Top 1%,Q1'
+      RETENTION_DAYS: '30'
+      MAX_DB_MB: '850'
+      SCHEDULER: 'off'
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci --omit=dev
+      - name: Ingesta y limpieza
+        run: node src/cli.js ingest --days "${{ github.event.inputs.days || '7' }}"

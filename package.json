@@ -1,0 +1,22 @@
+{
+  "name": "allfirstdiscovery",
+  "version": "1.0.0",
+  "description": "Plataforma de inteligencia científica diaria: ingesta OpenAlex, búsqueda y lector anatómico de papers.",
+  "type": "module",
+  "main": "src/server.js",
+  "engines": { "node": ">=20" },
+  "scripts": {
+    "start": "node src/server.js",
+    "migrate": "node src/cli.js migrate",
+    "ingest": "node src/cli.js ingest",
+    "usage": "node src/cli.js usage",
+    "test": "node --test --test-concurrency=1 test/*.test.js"
+  },
+  "dependencies": {
+    "cheerio": "^1.0.0",
+    "dotenv": "^16.4.5",
+    "express": "^4.21.2",
+    "node-cron": "^3.0.3",
+    "pg": "^8.13.1"
+  }
+}

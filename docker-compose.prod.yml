@@ -1,0 +1,54 @@
+# Producción en un solo servidor (Oracle Cloud Always Free u otro VPS).
+# Uso: docker compose -f docker-compose.prod.yml up -d --build
+services:
+  db:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_USER: afd
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Falta POSTGRES_PASSWORD en .env}
+      POSTGRES_DB: afd
+    # Más memoria de trabajo para PostgreSQL: búsquedas más rápidas y uso de memoria
+    # sobre el umbral de "instancia inactiva" de Oracle (20 %).
+    command: ["postgres", "-c", "shared_buffers=1536MB", "-c", "effective_cache_size=3GB", "-c", "work_mem=32MB", "-c", "maintenance_work_mem=256MB"]
+    shm_size: 2g
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U afd"]
+      interval: 5s
+      retries: 20
+    restart: unless-stopped
+
+  app:
+    build: .
+    env_file: .env
+    environment:
+      DATABASE_URL: postgres://afd:${POSTGRES_PASSWORD}@db:5432/afd
+      PORT: "3000"
+    expose:
+      - "3000"
+    depends_on:
+      db:
+        condition: service_healthy
+    restart: unless-stopped
+
+  # Caddy publica la app en los puertos 80/443 y obtiene el certificado HTTPS gratis (Let's Encrypt).
+  caddy:
+    image: caddy:2-alpine
+    environment:
+      DOMAIN: ${DOMAIN:-:80}
+    ports:
+      - "80:80"
+      - "443:443"
+    volumes:
+      - ./deploy/Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy_data:/data
+      - caddy_config:/config
+    depends_on:
+      - app
+    restart: unless-stopped
+
+volumes:
+  pgdata:
+  caddy_data:
+  caddy_config:

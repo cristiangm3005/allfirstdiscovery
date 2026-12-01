@@ -1,0 +1,6 @@
+# Si DOMAIN está vacío se sirve por HTTP en la IP pública (:80).
+# Si DOMAIN tiene un dominio (p. ej. allfirstdiscovery.duckdns.org), Caddy activa HTTPS automáticamente.
+{$DOMAIN::80} {
+	encode zstd gzip
+	reverse_proxy app:3000
+}

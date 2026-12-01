@@ -1,0 +1,28 @@
+# Render Blueprint: New → Blueprint → elegir este repositorio.
+services:
+  - type: web
+    name: allfirstdiscovery
+    runtime: node
+    plan: free
+    region: oregon
+    buildCommand: npm ci --omit=dev
+    startCommand: node src/server.js
+    healthCheckPath: /api/health
+    envVars:
+      - key: NODE_VERSION
+        value: '22'
+      - key: DATABASE_URL
+        sync: false
+      - key: OPENALEX_API_KEY
+        sync: false
+      - key: CROSSREF_MAILTO
+        sync: false
+      # La ingesta la hace GitHub Actions; Render se duerme sin visitas.
+      - key: SCHEDULER
+        value: 'off'
+      - key: INGEST_KEEP_TIERS
+        value: 'Top 1%,Q1'
+      - key: RETENTION_DAYS
+        value: '30'
+      - key: MAX_DB_MB
+        value: '850'
