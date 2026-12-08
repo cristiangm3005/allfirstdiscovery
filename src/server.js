@@ -149,6 +149,13 @@ export function createApp() {
   });
   app.use('/api', authRouter());
 
+  // Latido liviano para mantener despierto el servicio en Render Free. No toca la base de datos,
+  // así Neon puede suspenderse y no se gastan sus horas de cómputo gratuitas.
+  app.get('/api/ping', (req, res) => {
+    res.set('Cache-Control', 'no-store');
+    res.json({ ok: true, uptime: Math.round(process.uptime()) });
+  });
+
   app.get('/api/health', wrap(async (req, res) => {
     const r = await q(`select max(publication_date) filter (where publication_date <= (now() at time zone 'utc')::date) as latest,
                               count(*)::int as total from works`);

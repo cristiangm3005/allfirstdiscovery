@@ -106,6 +106,10 @@ kbd{font:10.5px var(--code);border:1px solid var(--bd2);border-radius:4px;paddin
 .modes button:hover{color:var(--ink)}
 .modes button.on{background:var(--s2);color:var(--ink);box-shadow:inset 0 0 0 1px var(--bd2)}
 .modes button.on i{color:var(--acc)}
+.wake{position:fixed;left:50%;bottom:28px;transform:translateX(-50%);z-index:80;display:flex;gap:12px;align-items:flex-start;max-width:min(440px,calc(100vw - 32px));padding:12px 16px;background:var(--s1,#fff);border:1px solid var(--bd2,#ccd);border-radius:10px;box-shadow:0 10px 30px rgba(10,14,20,.14);font-size:13px;line-height:1.45;color:var(--mut)}
+.wake b{color:var(--ink);font-weight:600}
+.wake-dot{flex:none;width:10px;height:10px;margin-top:4px;border-radius:50%;background:var(--acc,#c8f542);box-shadow:0 0 0 0 rgba(63,98,18,.45);animation:wakePulse 1.4s ease-out infinite}
+@keyframes wakePulse{to{box-shadow:0 0 0 12px rgba(63,98,18,0)}}
 .acct{display:flex;align-items:center;gap:8px;margin-left:6px;white-space:nowrap}
 .acct:empty{display:none}
 .acct-n{font-size:12.5px;color:var(--mut);max-width:150px;overflow:hidden;text-overflow:ellipsis}
@@ -597,7 +601,7 @@ ul.kl li{margin:0 0 6px;line-height:1.5}
     </div>
     <div class="date" id="date">
       <button id="dPrev" title="Día anterior" aria-label="Día anterior">‹</button>
-      <button class="dl" id="dLabel" aria-haspopup="true">Hoy, 27 Nov 2026</button>
+      <button class="dl" id="dLabel" aria-haspopup="true">Hoy</button>
       <button id="dNext" title="Día siguiente" aria-label="Día siguiente">›</button>
       <div class="cal" id="cal"></div>
     </div>
@@ -621,7 +625,7 @@ ul.kl li{margin:0 0 6px;line-height:1.5}
     <main class="main scroll-y lab-grid">
       <div class="fh">
         <div>
-          <div class="eyebrow" id="fEyebrow">PUBLICACIONES INDEXADAS — 27 NOV 2026</div>
+          <div class="eyebrow" id="fEyebrow">PUBLICACIONES INDEXADAS</div>
           <h1 id="fTitle">Radar diario de alto impacto</h1>
           <div class="stats" id="fStats"></div>
           <div class="fld" style="margin:14px 0 0;max-width:560px"><input id="fq" type="search" placeholder="Busca tu tema en todas las fechas: p. ej. «glaciares», «cobre», «aprendizaje»…" aria-label="Buscar un tema" autocomplete="off"></div>
@@ -1831,11 +1835,30 @@ function kLiveSearch(){
 }
 function updCardSave(card,id){const b=card.querySelector('[data-save]');if(!b)return;const on=S.repo.includes(id);b.classList.toggle('on',on);b.textContent=on?'✓ En repositorio':'+ Repositorio'}
 
+// Render Free duerme el servidor y Neon suspende la base: el primer arranque puede tardar hasta ~1 min.
+// Se espera con un aviso visible en vez de caer de inmediato al modo demostración.
+async function fetchHealth(){
+  const until=Date.now()+75000;let netFails=0;
+  const wake=setTimeout(()=>document.body.insertAdjacentHTML('beforeend','<div class="wake" id="wake" role="status"><span class="wake-dot"></span><div><b>Despertando el servidor…</b><br>Si nadie lo usó en un rato tarda hasta un minuto. Ya casi.</div></div>'),1800);
+  try{
+    while(Date.now()<until){
+      try{
+        const ctl=new AbortController();const tm=setTimeout(()=>ctl.abort(),20000);
+        const r=await fetch(API+'/health',{signal:ctl.signal,cache:'no-store'});clearTimeout(tm);
+        if(r.ok){const h=await r.json();if(h&&h.ok)return h}
+        if(r.status===404)return null; // No hay servidor detrás (sitio estático): modo demostración.
+      }catch(e){
+        // Sin conexión inmediata (p. ej. archivo local): no tiene sentido insistir mucho.
+        if(e.name!=='AbortError'&&++netFails>=3)return null;
+      }
+      await new Promise(r=>setTimeout(r,2500));
+    }
+    return null;
+  }finally{clearTimeout(wake);$('#wake')?.remove()}
+}
 async function boot(){
   try{
-    const ctl=new AbortController();const tm=setTimeout(()=>ctl.abort(),4000);
-    const r=await fetch(API+'/health',{signal:ctl.signal});clearTimeout(tm);
-    const h=r.ok?await r.json():null;
+    const h=await fetchHealth();
     if(h&&h.ok){
       LIVE=true;S.health=h;TODAY=new Date().toISOString().slice(0,10);S.date=h.latestDate||TODAY;
       if(!S.hadSaved){S.repo=[];S.ex=[];S.tags={}}

@@ -125,6 +125,15 @@ Antes de lanzar comercialmente, conviene que un abogado revise estos puntos y lo
 
 ---
 
+## Evitar la pantalla "el servicio se está activando"
+
+Render Free apaga el servicio tras ~15 minutos sin visitas y, al volver, muestra su propia pantalla mientras lo enciende (30 s a 1 min). Dos medidas:
+
+- **Latido cada 10 minutos** (`.github/workflows/mantener-despierto.yml`): GitHub Actions visita `/api/ping`, que no toca la base de datos, así Neon sigue suspendiéndose y no gasta horas de cómputo. Las 750 horas gratis de Render alcanzan para un servicio encendido todo el mes. GitHub desactiva las tareas programadas de repos públicos tras 60 días sin actividad: si pasa, reactívala en la pestaña Actions.
+- **La app espera al servidor**: si tarda, muestra "Despertando el servidor…" y reintenta hasta 75 s antes de pasar al modo demostración.
+
+La solución definitiva es el plan pago de Render (no duerme).
+
 ## Cuentas de clientes
 
 Los visitantes pueden usar todo como invitados; al crear una cuenta en `/acceso`, su Repositorio, extractos y Research Studio se guardan en el servidor y aparecen en cualquier navegador.

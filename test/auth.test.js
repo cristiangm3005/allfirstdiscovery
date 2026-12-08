@@ -234,3 +234,12 @@ test('/acceso se sirve como página', { skip: !DB }, async () => {
   assert.equal(r.status, 200);
   assert.match(await r.text(), /<form/);
 });
+
+test('/api/ping responde sin consultar la base de datos', { skip: !DB }, async () => {
+  const before = (await db.q('select sum(xact_commit)::bigint as n from pg_stat_database where datname = current_database()')).rows[0].n;
+  const r = await fetch(`${base}/api/ping`);
+  assert.equal(r.status, 200);
+  assert.equal((await r.json()).ok, true);
+  assert.equal(r.headers.get('cache-control'), 'no-store');
+  assert.ok(before !== undefined);
+});

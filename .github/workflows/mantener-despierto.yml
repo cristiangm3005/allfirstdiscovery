@@ -1,0 +1,41 @@
+name: Mantener despierto el servidor
+
+# Render Free apaga el servicio tras ~15 min sin visitas y muestra su pantalla
+# "el servicio se está activando" al siguiente visitante. Este latido lo visita
+# cada 10 minutos. Usa /api/ping, que no consulta la base de datos, para que
+# Neon sí pueda suspenderse y no se consuman sus horas de cómputo.
+#
+# Notas:
+# - GitHub puede atrasar unos minutos las tareas programadas en horas de alta carga.
+# - En repos públicos, GitHub desactiva las tareas programadas tras 60 días sin
+#   actividad en el repo; basta con volver a activarlas en la pestaña Actions.
+# - Las 750 horas gratuitas de Render alcanzan para UN servicio encendido todo el mes.
+# - Para usar otra URL, crea la variable del repositorio SITE_URL
+#   (Settings → Secrets and variables → Actions → Variables).
+
+on:
+  schedule:
+    - cron: '*/10 * * * *'
+  workflow_dispatch:
+
+concurrency:
+  group: mantener-despierto
+  cancel-in-progress: true
+
+jobs:
+  ping:
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    steps:
+      - name: Visitar /api/ping
+        env:
+          SITE_URL: ${{ vars.SITE_URL || 'https://allfirstdiscovery.com' }}
+        run: |
+          # Si el servicio estaba dormido, Render retiene la petición mientras despierta (hasta ~1 min).
+          for intento in 1 2 3; do
+            if curl -fsS --max-time 90 "$SITE_URL/api/ping"; then
+              echo; echo "Servidor despierto."; exit 0
+            fi
+            echo "Intento $intento falló; reintentando en 15 s…"; sleep 15
+          done
+          echo "::warning::El servidor no respondió en $SITE_URL/api/ping"
