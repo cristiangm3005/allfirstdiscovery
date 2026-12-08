@@ -1,4 +1,4 @@
-// Cuentas de clientes: registro, ingreso, sesiones en PostgreSQL, Google OAuth y estado sincronizado.
+// Cuentas de clientes: registro, ingreso, sesiones en PostgreSQL, ingreso con Google y GitHub, y estado sincronizado.
 import crypto from 'node:crypto';
 import express from 'express';
 import bcrypt from 'bcryptjs';
@@ -12,7 +12,64 @@ const GENERIC_LOGIN_ERROR = 'Correo o contraseña incorrectos.';
 // Hash de relleno: el ingreso con un correo inexistente tarda lo mismo que con uno real.
 const DUMMY_HASH = bcrypt.hashSync('afd-relleno-no-es-una-clave', 10);
 
-export const googleEnabled = () => !!(config.auth.google.clientId && config.auth.google.clientSecret);
+const ghHeaders = (token) => ({
+  authorization: `Bearer ${token}`,
+  accept: 'application/vnd.github+json',
+  'user-agent': 'AllFirstDiscovery',
+  'x-github-api-version': '2022-11-28',
+});
+
+/** Proveedores de ingreso social. Cada uno devuelve { sub, email, name } con el correo ya verificado, o null. */
+const PROVIDERS = {
+  google: {
+    label: 'Google',
+    column: 'google_sub',
+    cfg: () => config.auth.google,
+    enabled: () => !!(config.auth.google.clientId && config.auth.google.clientSecret),
+    authParams: { response_type: 'code', scope: 'openid email profile', prompt: 'select_account' },
+    async profile(token) {
+      const r = await fetch(config.auth.google.userinfoUrl, { headers: { authorization: `Bearer ${token}` } });
+      const info = await r.json();
+      const email = String(info.email || '').toLowerCase();
+      if (!r.ok || !info.sub || !EMAIL_RE.test(email) || info.email_verified !== true) return null;
+      return { sub: String(info.sub), email, name: String(info.name || email.split('@')[0]) };
+    },
+  },
+  github: {
+    label: 'GitHub',
+    column: 'github_id',
+    cfg: () => config.auth.github,
+    enabled: () => !!(config.auth.github.clientId && config.auth.github.clientSecret),
+    authParams: { scope: 'read:user user:email', allow_signup: 'true' },
+    async profile(token) {
+      const api = config.auth.github.apiUrl;
+      const ur = await fetch(`${api}/user`, { headers: ghHeaders(token) });
+      const u = await ur.json();
+      if (!ur.ok || !u.id) return null;
+      // El correo público puede faltar o no estar verificado: se usa el principal verificado.
+      const er = await fetch(`${api}/user/emails`, { headers: ghHeaders(token) });
+      const emails = er.ok ? await er.json() : [];
+      const pick = Array.isArray(emails) ? (emails.find((e) => e.primary && e.verified) || emails.find((e) => e.verified)) : null;
+      const email = String(pick?.email || '').toLowerCase();
+      if (!EMAIL_RE.test(email)) return null;
+      return { sub: String(u.id), email, name: String(u.name || u.login || email.split('@')[0]) };
+    },
+  },
+};
+export const googleEnabled = () => PROVIDERS.google.enabled();
+export const githubEnabled = () => PROVIDERS.github.enabled();
+
+/** Busca la cuenta por el id del proveedor; si no, vincula la del mismo correo (ya verificado) o crea una nueva. */
+async function upsertSocialUser(column, { sub, email, name }) {
+  const found = (await q(`select id from users where ${column} = $1`, [sub])).rows[0];
+  if (found) return found.id;
+  const row = (await q(
+    `insert into users (email, name, ${column}, email_verified_at) values ($1, $2, $3, now())
+     on conflict (email) do update set ${column} = excluded.${column},
+       email_verified_at = coalesce(users.email_verified_at, now())
+     returning id`, [email, name.slice(0, 80), sub])).rows[0];
+  return row.id;
+}
 
 const sha256 = (s) => crypto.createHash('sha256').update(s).digest('hex');
 const safeEqual = (a, b) => {
@@ -161,70 +218,57 @@ export function authRouter() {
   r.get('/auth/me', wrap(async (req, res) => {
     const u = await currentUser(req);
     res.set('Cache-Control', 'no-store');
-    res.json({ user: u ? publicUser(u) : null, google: googleEnabled() });
+    res.json({ user: u ? publicUser(u) : null, google: googleEnabled(), github: githubEnabled() });
   }));
 
-  // ---------- Google OAuth 2.0 (flujo de código en el servidor) ----------
-  r.get('/auth/google', (req, res) => {
-    if (!googleEnabled()) return res.status(404).json({ error: 'El ingreso con Google no está configurado.' });
-    const state = crypto.randomBytes(24).toString('base64url');
-    appendCookie(res, cookie(req, OAUTH_COOKIE, `${state}|${safeNext(req.query.next)}`, 600));
-    const g = config.auth.google;
-    const url = new URL(g.authUrl);
-    url.search = new URLSearchParams({
-      client_id: g.clientId,
-      redirect_uri: `${baseUrl(req)}/api/auth/google/callback`,
-      response_type: 'code',
-      scope: 'openid email profile',
-      state,
-      prompt: 'select_account',
-    }).toString();
-    res.redirect(302, url.toString());
-  });
+  // ---------- Ingreso social: Google y GitHub (OAuth 2.0, flujo de código en el servidor) ----------
+  for (const [name, prov] of Object.entries(PROVIDERS)) {
+    r.get(`/auth/${name}`, (req, res) => {
+      if (!prov.enabled()) return res.status(404).json({ error: `El ingreso con ${prov.label} no está configurado.` });
+      const state = crypto.randomBytes(24).toString('base64url');
+      appendCookie(res, cookie(req, OAUTH_COOKIE, `${name}|${state}|${safeNext(req.query.next)}`, 600));
+      const url = new URL(prov.cfg().authUrl);
+      url.search = new URLSearchParams({
+        client_id: prov.cfg().clientId,
+        redirect_uri: `${baseUrl(req)}/api/auth/${name}/callback`,
+        state,
+        ...prov.authParams,
+      }).toString();
+      res.redirect(302, url.toString());
+    });
 
-  r.get('/auth/google/callback', wrap(async (req, res) => {
-    const fail = () => res.redirect(302, '/acceso?error=google');
-    if (!googleEnabled()) return fail();
-    const raw = parseCookies(req.headers.cookie)[OAUTH_COOKIE] || '';
-    const [state, next] = [raw.slice(0, raw.indexOf('|')), raw.slice(raw.indexOf('|') + 1)];
-    appendCookie(res, cookie(req, OAUTH_COOKIE, '', 0));
-    if (!state || !req.query.code || !safeEqual(state, req.query.state || '')) return fail();
-    const g = config.auth.google;
-    try {
-      const tok = await fetch(g.tokenUrl, {
-        method: 'POST',
-        headers: { 'content-type': 'application/x-www-form-urlencoded' },
-        body: new URLSearchParams({
-          code: String(req.query.code),
-          client_id: g.clientId,
-          client_secret: g.clientSecret,
-          redirect_uri: `${baseUrl(req)}/api/auth/google/callback`,
-          grant_type: 'authorization_code',
-        }),
-      });
-      const t = await tok.json();
-      if (!tok.ok || !t.access_token) return fail();
-      const inf = await fetch(g.userinfoUrl, { headers: { authorization: `Bearer ${t.access_token}` } });
-      const info = await inf.json();
-      const email = String(info.email || '').toLowerCase();
-      if (!inf.ok || !info.sub || !EMAIL_RE.test(email) || info.email_verified !== true) return fail();
-      const name = String(info.name || email.split('@')[0]).slice(0, 80);
-      let u = (await q('select id from users where google_sub = $1', [info.sub])).rows[0];
-      if (!u) {
-        // Vincula una cuenta existente con el mismo correo (Google ya lo verificó) o crea una nueva.
-        u = (await q(
-          `insert into users (email, name, google_sub, email_verified_at) values ($1, $2, $3, now())
-           on conflict (email) do update set google_sub = excluded.google_sub,
-             email_verified_at = coalesce(users.email_verified_at, now())
-           returning id`, [email, name, info.sub])).rows[0];
+    r.get(`/auth/${name}/callback`, wrap(async (req, res) => {
+      const fail = () => res.redirect(302, `/acceso?error=${name}`);
+      if (!prov.enabled()) return fail();
+      const [cProv, state, ...rest] = (parseCookies(req.headers.cookie)[OAUTH_COOKIE] || '').split('|');
+      appendCookie(res, cookie(req, OAUTH_COOKIE, '', 0));
+      if (cProv !== name || !state || !req.query.code || !safeEqual(state, req.query.state || '')) return fail();
+      try {
+        const cfg = prov.cfg();
+        const tok = await fetch(cfg.tokenUrl, {
+          method: 'POST',
+          headers: { 'content-type': 'application/x-www-form-urlencoded', accept: 'application/json' },
+          body: new URLSearchParams({
+            code: String(req.query.code),
+            client_id: cfg.clientId,
+            client_secret: cfg.clientSecret,
+            redirect_uri: `${baseUrl(req)}/api/auth/${name}/callback`,
+            grant_type: 'authorization_code',
+          }),
+        });
+        const t = await tok.json();
+        if (!tok.ok || !t.access_token) return fail();
+        const profile = await prov.profile(t.access_token);
+        if (!profile) return fail();
+        const userId = await upsertSocialUser(prov.column, profile);
+        await createSession(req, res, userId);
+        return res.redirect(302, safeNext(rest.join('|')));
+      } catch (e) {
+        console.error(`${name} oauth:`, e.message);
+        return fail();
       }
-      await createSession(req, res, u.id);
-      return res.redirect(302, safeNext(next));
-    } catch (e) {
-      console.error('google oauth:', e.message);
-      return fail();
-    }
-  }));
+    }));
+  }
 
   // ---------- Estado sincronizado del Repositorio ----------
   const needUser = (req, res, next) => {

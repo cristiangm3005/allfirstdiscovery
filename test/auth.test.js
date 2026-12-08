@@ -6,6 +6,8 @@ import http from 'node:http';
 
 const DB = process.env.TEST_DATABASE_URL;
 let server; let base; let db; let google; let auth;
+// Correos que devuelve el GitHub falso (se cambian por prueba).
+let ghEmails = [];
 
 before(async () => {
   if (!DB) return;
@@ -13,6 +15,15 @@ before(async () => {
   google = http.createServer((req, res) => {
     res.setHeader('content-type', 'application/json');
     if (req.url === '/token') return res.end(JSON.stringify({ access_token: 'tok-1' }));
+    if (req.url === '/gh/token') {
+      if (req.headers.accept !== 'application/json') { res.statusCode = 406; return res.end('{}'); }
+      return res.end(JSON.stringify({ access_token: 'gh-1', token_type: 'bearer' }));
+    }
+    if (req.url.startsWith('/gh/user')) {
+      if (req.headers.authorization !== 'Bearer gh-1' || !req.headers['user-agent']) { res.statusCode = 401; return res.end('{}'); }
+      if (req.url === '/gh/user') return res.end(JSON.stringify({ id: 4242, login: 'anaperez', name: null, email: null }));
+      if (req.url === '/gh/user/emails') return res.end(JSON.stringify(ghEmails));
+    }
     if (req.url === '/userinfo') {
       if (req.headers.authorization !== 'Bearer tok-1') { res.statusCode = 401; return res.end('{}'); }
       return res.end(JSON.stringify({ sub: 'g-123', email: 'Gabi@Example.com', email_verified: true, name: 'Gabi Google' }));
@@ -25,6 +36,8 @@ before(async () => {
     DATABASE_URL: DB, SCHEDULER: 'off', AUTH_RATE_MAX: '100', BCRYPT_COST: '4',
     GOOGLE_CLIENT_ID: 'cid', GOOGLE_CLIENT_SECRET: 'secret',
     GOOGLE_AUTH_URL: `${g}/auth`, GOOGLE_TOKEN_URL: `${g}/token`, GOOGLE_USERINFO_URL: `${g}/userinfo`,
+    GITHUB_CLIENT_ID: 'gh-cid', GITHUB_CLIENT_SECRET: 'gh-secret',
+    GITHUB_AUTH_URL: `${g}/gh/authorize`, GITHUB_TOKEN_URL: `${g}/gh/token`, GITHUB_API_URL: `${g}/gh`,
   });
   db = await import('../src/db.js');
   await db.q('drop schema public cascade; create schema public;');
@@ -159,6 +172,53 @@ test('Google: valida el state, crea la sesión y redirige al next interno', { sk
   const me = await c.call('GET', '/api/auth/me');
   assert.equal(me.body.user.email, 'gabi@example.com');
   assert.equal(me.body.google, true);
+});
+
+/** Inicia el flujo de GitHub y vuelve del callback; devuelve la respuesta final. */
+async function githubRoundTrip(c, next = '/') {
+  const start = await c.call('GET', `/api/auth/github?next=${encodeURIComponent(next)}`);
+  assert.equal(start.status, 302);
+  const loc = new URL(start.headers.get('location'));
+  assert.equal(loc.pathname, '/gh/authorize');
+  assert.equal(loc.searchParams.get('client_id'), 'gh-cid');
+  assert.equal(loc.searchParams.get('scope'), 'read:user user:email');
+  assert.match(loc.searchParams.get('redirect_uri'), /\/api\/auth\/github\/callback$/);
+  return c.call('GET', `/api/auth/github/callback?code=xyz&state=${loc.searchParams.get('state')}`);
+}
+
+test('GitHub: sin correo verificado no se crea la cuenta', { skip: !DB }, async () => {
+  ghEmails = [{ email: 'sin-verificar@example.com', primary: true, verified: false }];
+  const c = client();
+  const r = await githubRoundTrip(c);
+  assert.equal(r.headers.get('location'), '/acceso?error=github');
+  assert.equal((await c.call('GET', '/api/auth/me')).body.user, null);
+});
+
+test('GitHub: usa el correo principal verificado y vincula la cuenta existente', { skip: !DB }, async () => {
+  // ana@example.com ya existe (registro con contraseña): debe vincularse, no duplicarse.
+  ghEmails = [
+    { email: 'secundario@example.com', primary: false, verified: true },
+    { email: 'Ana@Example.com', primary: true, verified: true },
+  ];
+  const c = client();
+  const r = await githubRoundTrip(c, '/#repo');
+  assert.equal(r.headers.get('location'), '/#repo');
+  const me = await c.call('GET', '/api/auth/me');
+  assert.equal(me.body.user.email, 'ana@example.com');
+  assert.equal(me.body.user.name, 'Ana Pérez');
+  assert.equal(me.body.github, true);
+  const rows = (await db.q("select github_id from users where email = 'ana@example.com'")).rows;
+  assert.deepEqual(rows, [{ github_id: '4242' }]);
+  // La contraseña sigue funcionando tras vincular.
+  assert.equal((await client().call('POST', '/api/auth/login', { email: 'ana@example.com', password: NEW.password })).status, 200);
+});
+
+test('GitHub: un state de Google no sirve para GitHub', { skip: !DB }, async () => {
+  const c = client();
+  const g = await c.call('GET', '/api/auth/google');
+  const state = new URL(g.headers.get('location')).searchParams.get('state');
+  const r = await c.call('GET', `/api/auth/github/callback?code=x&state=${state}`);
+  assert.equal(r.headers.get('location'), '/acceso?error=github');
 });
 
 test('safeNext solo acepta rutas internas', { skip: !DB }, () => {

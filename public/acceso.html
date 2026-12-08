@@ -113,11 +113,12 @@ button,input{font:inherit;color:inherit}
 .divider i:first-child{flex:0 0 var(--or-line-l)}
 .divider i:last-child{flex:0 0 var(--or-line-r)}
 .divider b{flex:1 1 auto;text-align:center;font-size:var(--or-fs);font-weight:var(--or-fw);letter-spacing:var(--or-ls);color:var(--or);transform:translate(var(--or-dx),var(--or-dy))}
-#gBtn{left:62px;top:535px;width:489px;height:59.5px;border:1.5px solid var(--gBorder);border-radius:999px;background:rgba(255,255,255,.92);box-shadow:0 1px 2px rgba(0,0,0,.03);display:flex;align-items:center;justify-content:center;gap:var(--g-gap);cursor:pointer;transition:background .18s ease,box-shadow .18s ease,transform .18s cubic-bezier(.2,.7,.3,1)}
-#gBtn svg{width:var(--g-icon);height:var(--g-icon);flex:none}
-#gBtn span{font-size:var(--gt-fs);font-weight:var(--gt-fw);letter-spacing:var(--gt-ls);word-spacing:var(--gt-ws);color:var(--gtext);position:relative;top:var(--gt-dy)}
-#gBtn:hover{background:#fff;box-shadow:0 3px 10px rgba(0,0,0,.07)}
-#gBtn:active{transform:translateY(1px)}
+#social{left:62px;top:535px;width:489px;height:59.5px;display:flex;gap:12px}
+.sBtn{flex:1 1 0;min-width:0;height:100%;padding:0 14px;border:1.5px solid var(--gBorder);border-radius:999px;background:rgba(255,255,255,.92);box-shadow:0 1px 2px rgba(0,0,0,.03);display:flex;align-items:center;justify-content:center;gap:var(--g-gap);cursor:pointer;transition:background .18s ease,box-shadow .18s ease,transform .18s cubic-bezier(.2,.7,.3,1)}
+.sBtn svg{width:var(--g-icon);height:var(--g-icon);flex:none}
+.sBtn span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:var(--gt-fs);font-weight:var(--gt-fw);letter-spacing:var(--gt-ls);word-spacing:var(--gt-ws);color:var(--gtext);position:relative;top:var(--gt-dy)}
+.sBtn:hover{background:#fff;box-shadow:0 3px 10px rgba(0,0,0,.07)}
+.sBtn:active{transform:translateY(1px)}
 #bottom{left:62px;width:489px;top:var(--bt-top);margin:0;text-align:center;font-size:var(--bt-fs);font-weight:var(--bt-fw);letter-spacing:var(--bt-ls);word-spacing:var(--bt-ws);color:var(--bottom)}
 #bottom a{color:#000;font-weight:var(--bt-fwb);text-decoration:underline;text-underline-offset:var(--bt-uo);text-decoration-thickness:2px}
 :focus-visible{outline:2px solid #2b6cb0;outline-offset:2px}
@@ -131,12 +132,13 @@ button,input{font:inherit;color:inherit}
 .is-register #terms{display:flex;top:var(--r-tm-top)}
 .is-register #loginBtn{top:var(--r-btn-top)}
 .is-register .divider{top:var(--r-div-top)}
-.is-register #gBtn{top:var(--r-g-top)}
+.is-register #social{top:var(--r-g-top)}
 .is-register #bottom{top:var(--r-bt-top)}
-/* Sin Google configurado: el pie sube al lugar del divisor */
-.no-google .divider,.no-google #gBtn{display:none!important}
-.no-google #bottom{top:calc(var(--div-top) - 4px)}
-.no-google.is-register #bottom{top:calc(var(--r-div-top) - 4px)}
+/* Proveedores sin configurar: se ocultan; sin ninguno, el pie sube al lugar del divisor */
+.no-google #gBtn,.no-github #ghBtn{display:none!important}
+.no-social .divider,.no-social #social{display:none!important}
+.no-social #bottom{top:calc(var(--div-top) - 4px)}
+.no-social.is-register #bottom{top:calc(var(--r-div-top) - 4px)}
 
 @media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
 
@@ -151,7 +153,7 @@ body.tabport .hl,body.tabport #hl1,body.tabport #hl2{position:static;display:blo
 body.tabport .pane{left:0;top:var(--band-h)}
 body.tabport .card{left:var(--tp-side);right:var(--tp-side);top:var(--tp-foot);bottom:var(--tp-foot);width:auto;height:auto}
 body.tabport .card-in{inset:0;width:auto;height:auto;transform:none}
-body.tabport .col,body.tabport .field,body.tabport #loginBtn,body.tabport #gBtn,body.tabport #bottom,body.tabport #terms{left:var(--tp-pad);right:var(--tp-pad);width:auto}
+body.tabport .col,body.tabport .field,body.tabport #loginBtn,body.tabport #social,body.tabport #bottom,body.tabport #terms{left:var(--tp-pad);right:var(--tp-pad);width:auto}
 body.tabport .divider{left:var(--tp-pad);right:var(--tp-pad);width:auto}
 body.tabport .divider i:first-child,body.tabport .divider i:last-child{flex:1 1 0}
 body.tabport .divider b{flex:0 0 auto;padding:0 var(--tp-or-pad);font-size:var(--tp-or-fs)}
@@ -168,11 +170,12 @@ body.tabport #loginBtn{top:var(--tp-btn-top);height:var(--tp-btn-h);gap:var(--tp
 body.tabport #loginBtn span{font-size:var(--tp-btn-fs);letter-spacing:.012em}
 body.tabport #loginBtn svg{width:var(--tp-arrow);height:var(--tp-arrow)}
 body.tabport .divider{top:var(--tp-div-top)}
-body.tabport #gBtn{top:var(--tp-g-top);height:var(--tp-g-h);gap:var(--tp-g-gap)}
-body.tabport #gBtn svg{width:var(--tp-g-icon);height:var(--tp-g-icon)}
-body.tabport #gBtn span{font-size:var(--tp-gt-fs);letter-spacing:-.012em;word-spacing:-.055em}
+body.tabport #social{top:var(--tp-g-top);height:var(--tp-g-h)}
+body.tabport .sBtn{gap:var(--tp-g-gap)}
+body.tabport .sBtn svg{width:var(--tp-g-icon);height:var(--tp-g-icon)}
+body.tabport .sBtn span{font-size:var(--tp-gt-fs);letter-spacing:-.012em;word-spacing:-.055em}
 body.tabport #bottom{top:var(--tp-bt-top);font-size:var(--tp-bt-fs);letter-spacing:-.012em;word-spacing:-.126em}
-body.tabport.no-google #bottom,body.tabport .no-google #bottom{top:var(--tp-div-top)}
+body.tabport .no-social #bottom{top:var(--tp-div-top)}
 
 /* ---------- Teléfono (body.stacked): flujo de documento, nada escalado ---------- */
 body.stacked{--mobile-hero-h:clamp(244px,34svh,304px);height:auto;min-height:100%;overflow-y:auto;background:#fff}
@@ -190,7 +193,7 @@ body.stacked .card{position:relative;left:auto;top:auto;width:100%;height:auto;f
 body.stacked .card-in{position:relative;width:auto;height:auto;transform:none;max-width:500px;margin:0 auto;padding:36px clamp(24px,7vw,38px) max(30px,env(safe-area-inset-bottom));display:flex;flex-direction:column;justify-content:center;min-height:100%}
 body.stacked .card-in>*,body.stacked .card-in form>*{position:static;width:100%}
 body.stacked form{display:flex;flex-direction:column;gap:12px}
-body.stacked #loginBtn,body.stacked #gBtn,body.stacked #bottom,body.stacked #terms,body.stacked #msg{width:100%}
+body.stacked #loginBtn,body.stacked #social,body.stacked #bottom,body.stacked #terms,body.stacked #msg{width:100%}
 body.stacked #h1{font-size:clamp(31px,8.8vw,38px);letter-spacing:-.05em;word-spacing:.02em}
 body.stacked #sub{font-size:15px;letter-spacing:-.01em;word-spacing:0;margin-top:10px}
 body.stacked #msg{margin:14px 0 6px;font-size:13.5px;min-height:0}
@@ -202,10 +205,10 @@ body.stacked #loginBtn{height:58px;margin-top:6px;padding-left:0}
 body.stacked .divider{margin:22px 0}
 body.stacked .divider i:first-child,body.stacked .divider i:last-child{flex:1 1 0}
 body.stacked .divider b{flex:0 0 auto;padding:0 14px}
-body.stacked #gBtn{height:56px}
-body.stacked #gBtn span{font-size:16px}
+body.stacked #social{height:56px;gap:10px}
+body.stacked .sBtn span{font-size:16px}
 body.stacked #bottom{margin-top:22px;font-size:14px;word-spacing:0}
-body.stacked .no-google #bottom{margin-top:22px}
+body.stacked .no-social #bottom{margin-top:22px}
 @media (max-width:370px){
   body.stacked{--mobile-hero-h:232px}
   body.stacked .card-in{padding:30px 20px max(26px,env(safe-area-inset-bottom))}
@@ -217,18 +220,18 @@ body.stacked .no-google #bottom{margin-top:22px}
 }
 
 /* ---------- Primer fotograma de la entrada ---------- */
-.entry-pending .card,.entry-pending .badge,.entry-pending #hl1,.entry-pending #hl2,.entry-pending #h1,.entry-pending #sub,.entry-pending #msg,.entry-pending #name,.entry-pending #email,.entry-pending #pw,.entry-pending #terms,.entry-pending #loginBtn,.entry-pending .divider,.entry-pending #gBtn,.entry-pending #bottom{opacity:0;will-change:transform,opacity,clip-path}
+.entry-pending .card,.entry-pending .badge,.entry-pending #hl1,.entry-pending #hl2,.entry-pending #h1,.entry-pending #sub,.entry-pending #msg,.entry-pending #name,.entry-pending #email,.entry-pending #pw,.entry-pending #terms,.entry-pending #loginBtn,.entry-pending .divider,.entry-pending #social,.entry-pending #bottom{opacity:0;will-change:transform,opacity,clip-path}
 .entry-pending .card{transform:translateY(12px) scale(.988)}
 .entry-pending .badge{transform:translateY(8px)}
 .entry-pending #hl1,.entry-pending #hl2{transform:translateY(16px);clip-path:inset(100% 0 0 0)}
 .entry-pending #h1,.entry-pending #sub{transform:translateY(10px)}
-.entry-pending #msg,.entry-pending #name,.entry-pending #email,.entry-pending #pw,.entry-pending #terms,.entry-pending #loginBtn,.entry-pending .divider,.entry-pending #gBtn,.entry-pending #bottom{transform:translateY(8px)}
+.entry-pending #msg,.entry-pending #name,.entry-pending #email,.entry-pending #pw,.entry-pending #terms,.entry-pending #loginBtn,.entry-pending .divider,.entry-pending #social,.entry-pending #bottom{transform:translateY(8px)}
 @media (max-width:699px){
   .entry-pending .card{transform:translateY(14px)}
   .entry-pending #hl1,.entry-pending #hl2{transform:translateY(12px)}
 }
 @media (prefers-reduced-motion:reduce){
-  .entry-pending .card,.entry-pending .badge,.entry-pending #hl1,.entry-pending #hl2,.entry-pending #h1,.entry-pending #sub,.entry-pending #msg,.entry-pending #name,.entry-pending #email,.entry-pending #pw,.entry-pending #terms,.entry-pending #loginBtn,.entry-pending .divider,.entry-pending #gBtn,.entry-pending #bottom{opacity:1;transform:none;clip-path:none;will-change:auto}
+  .entry-pending .card,.entry-pending .badge,.entry-pending #hl1,.entry-pending #hl2,.entry-pending #h1,.entry-pending #sub,.entry-pending #msg,.entry-pending #name,.entry-pending #email,.entry-pending #pw,.entry-pending #terms,.entry-pending #loginBtn,.entry-pending .divider,.entry-pending #social,.entry-pending #bottom{opacity:1;transform:none;clip-path:none;will-change:auto}
 }
 </style>
 </head>
@@ -285,15 +288,21 @@ body.stacked .no-google #bottom{margin-top:22px}
           </button>
         </form>
         <div class="divider" aria-hidden="true"><i></i><b>O</b><i></i></div>
-        <button type="button" id="gBtn">
-          <svg viewBox="0 0 48 48" aria-hidden="true">
-            <path fill="#EA4335" d="M24 9.5c3.54 0 6.71 1.22 9.21 3.6l6.85-6.85C35.9 2.38 30.47 0 24 0 14.62 0 6.51 5.38 2.56 13.22l7.98 6.19C12.43 13.72 17.74 9.5 24 9.5z"/>
-            <path fill="#4285F4" d="M46.98 24.55c0-1.57-.15-3.09-.38-4.55H24v9.02h12.94c-.58 2.96-2.26 5.48-4.78 7.18l7.73 6c4.51-4.18 7.09-10.36 7.09-17.65z"/>
-            <path fill="#FBBC05" d="M10.53 28.59c-.48-1.45-.76-2.99-.76-4.59s.27-3.14.76-4.59l-7.98-6.19C.92 16.46 0 20.12 0 24c0 3.88.92 7.54 2.56 10.78l7.97-6.19z"/>
-            <path fill="#34A853" d="M24 48c6.48 0 11.93-2.13 15.89-5.81l-7.73-6c-2.15 1.45-4.92 2.3-8.16 2.3-6.26 0-11.57-4.22-13.47-9.91l-7.98 6.19C6.51 42.62 14.62 48 24 48z"/>
-          </svg>
-          <span>Continuar con Google</span>
-        </button>
+        <div id="social">
+          <button type="button" class="sBtn" id="gBtn" data-p="google" aria-label="Continuar con Google">
+            <svg viewBox="0 0 48 48" aria-hidden="true">
+              <path fill="#EA4335" d="M24 9.5c3.54 0 6.71 1.22 9.21 3.6l6.85-6.85C35.9 2.38 30.47 0 24 0 14.62 0 6.51 5.38 2.56 13.22l7.98 6.19C12.43 13.72 17.74 9.5 24 9.5z"/>
+              <path fill="#4285F4" d="M46.98 24.55c0-1.57-.15-3.09-.38-4.55H24v9.02h12.94c-.58 2.96-2.26 5.48-4.78 7.18l7.73 6c4.51-4.18 7.09-10.36 7.09-17.65z"/>
+              <path fill="#FBBC05" d="M10.53 28.59c-.48-1.45-.76-2.99-.76-4.59s.27-3.14.76-4.59l-7.98-6.19C.92 16.46 0 20.12 0 24c0 3.88.92 7.54 2.56 10.78l7.97-6.19z"/>
+              <path fill="#34A853" d="M24 48c6.48 0 11.93-2.13 15.89-5.81l-7.73-6c-2.15 1.45-4.92 2.3-8.16 2.3-6.26 0-11.57-4.22-13.47-9.91l-7.98 6.19C6.51 42.62 14.62 48 24 48z"/>
+            </svg>
+            <span data-short="Google">Continuar con Google</span>
+          </button>
+          <button type="button" class="sBtn" id="ghBtn" data-p="github" aria-label="Continuar con GitHub">
+            <svg viewBox="0 0 16 16" aria-hidden="true"><path fill="#181717" fill-rule="evenodd" d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0016 8c0-4.42-3.58-8-8-8z"/></svg>
+            <span data-short="GitHub">Continuar con GitHub</span>
+          </button>
+        </div>
         <p id="bottom"><span id="btQ">¿No tienes cuenta?&#160;</span><a href="#registro" id="switchLink">Crear cuenta gratis</a></p>
       </div>
     </div>
@@ -417,7 +426,7 @@ body.stacked .no-google #bottom{margin-top:22px}
   var card=document.getElementById('card'),form=document.getElementById('authForm'),msg=document.getElementById('msg'),
       h1=document.getElementById('h1'),sub=document.getElementById('sub'),btn=document.getElementById('loginBtn'),btnTxt=document.getElementById('btnTxt'),
       nameIn=document.getElementById('nameIn'),emailIn=document.getElementById('emailIn'),pwIn=document.getElementById('pwIn'),termsIn=document.getElementById('termsIn'),
-      btQ=document.getElementById('btQ'),sw=document.getElementById('switchLink'),gBtn=document.getElementById('gBtn');
+      btQ=document.getElementById('btQ'),sw=document.getElementById('switchLink'),social=document.getElementById('social');
   var params=new URLSearchParams(location.search);
   var next=(function(v){return /^\/(?![\/\\])\S*$/.test(v||'')&&!/^\/api\//.test(v)?v:'/'})(params.get('next'));
   var busy=false;
@@ -446,7 +455,8 @@ body.stacked .no-google #bottom{margin-top:22px}
   function route(){setView(location.hash==='#registro')}
   window.addEventListener('hashchange',function(){route();(card.classList.contains('is-register')?nameIn:emailIn).focus()});
   route();
-  if(params.get('error')==='google')say('No pudimos ingresar con Google. Intenta de nuevo o usa tu correo.');
+  var PROV={google:'Google',github:'GitHub'};
+  if(PROV[params.get('error')])say('No pudimos ingresar con '+PROV[params.get('error')]+'. Intenta de nuevo o usa tu correo.');
 
   form.addEventListener('submit',function(e){
     e.preventDefault();
@@ -478,12 +488,26 @@ body.stacked .no-google #bottom{margin-top:22px}
       });
   });
 
-  gBtn.addEventListener('click',function(){location.assign(API+'/auth/google?next='+encodeURIComponent(next))});
+  social.addEventListener('click',function(e){
+    var b=e.target.closest('.sBtn');if(!b)return;
+    location.assign(API+'/auth/'+b.dataset.p+'?next='+encodeURIComponent(next));
+  });
+  // Con dos botones lado a lado se usa la etiqueta corta; con uno, la completa.
+  function setSocial(on){
+    card.classList.toggle('no-google',!on.google);card.classList.toggle('no-github',!on.github);
+    var n=(on.google?1:0)+(on.github?1:0);
+    card.classList.toggle('no-social',n===0);
+    [].forEach.call(social.querySelectorAll('.sBtn span'),function(sp){
+      sp.textContent=n===2?sp.dataset.short:'Continuar con '+sp.dataset.short;
+    });
+    if(window.__afdLayout)window.__afdLayout();
+  }
+  setSocial({google:true,github:true});
 
   // ¿Ya hay sesión? ¿Está configurado Google?
   fetch(API+'/auth/me',{credentials:'include'}).then(function(r){return r.json()}).then(function(d){
     if(d.user){location.replace(next);return}
-    if(!d.google){card.classList.add('no-google');if(window.__afdLayout)window.__afdLayout()}
+    setSocial({google:!!d.google,github:!!d.github});
   }).catch(function(){});
 })();
 
@@ -516,7 +540,7 @@ body.stacked .no-google #bottom{margin-top:22px}
     step('#terms',860,520,softEase,{opacity:0,transform:'translateY(8px)'});
     step('#loginBtn',930,560,ease,{opacity:0,transform:'translateY(8px)'});
     step('.divider',1060,440,softEase,{opacity:0,transform:'translateY(6px)'});
-    step('#gBtn',1150,540,ease,{opacity:0,transform:'translateY(8px)'});
+    step('#social',1150,540,ease,{opacity:0,transform:'translateY(8px)'});
     step('#bottom',1260,500,softEase,{opacity:0,transform:'translateY(6px)'});
     document.documentElement.classList.remove('entry-pending');
     Promise.allSettled(animations.map(function(a){return a.finished})).then(function(){

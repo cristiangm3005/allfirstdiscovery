@@ -132,10 +132,11 @@ Los visitantes pueden usar todo como invitados; al crear una cuenta en `/acceso`
 - **Registro e ingreso** con correo y contraseña (bcrypt, mínimo 10 caracteres). Las sesiones viven en PostgreSQL (tabla `sessions`, solo el SHA-256 del token) y duran 30 días en una cookie `afd_sid` HttpOnly, Secure y SameSite=Lax.
 - **Sincronización**: la primera vez que alguien ingresa en un navegador, lo que tenía guardado se suma a lo del servidor sin perder nada; luego cada cambio se sube 2 s después de hacerse. Al cerrar sesión se borra la copia local.
 - **Google** (opcional): crea un ID de cliente OAuth tipo "Aplicación web" en Google Cloud, agrega como URI de redireccionamiento `https://allfirstdiscovery.com/api/auth/google/callback` y define `GOOGLE_CLIENT_ID` y `GOOGLE_CLIENT_SECRET`. Sin ellas, el botón no aparece.
+- **GitHub** (opcional): en github.com → Settings → Developer settings → OAuth Apps → *New OAuth App*, usa `https://allfirstdiscovery.com` como *Homepage URL* y `https://allfirstdiscovery.com/api/auth/github/callback` como *Authorization callback URL*; luego define `GITHUB_CLIENT_ID` y `GITHUB_CLIENT_SECRET`. Se usa el correo principal verificado de la cuenta de GitHub; si ya existe una cuenta con ese correo, se vincula en vez de duplicarse.
 - **Video de la portada**: `sh deploy/media.sh` descarga el video a `public/media/` y genera su poster. Mientras no exista, la página lo carga desde CloudFront.
 - Antes de abrir el registro al público, publica `/privacidad` y `/terminos` (la casilla de registro enlaza a ambas).
 
-Endpoints: `POST /api/auth/register`, `POST /api/auth/login`, `POST /api/auth/logout`, `GET /api/auth/me`, `GET|PUT /api/me/state`, `GET /api/auth/google`.
+Endpoints: `POST /api/auth/register`, `POST /api/auth/login`, `POST /api/auth/logout`, `GET /api/auth/me`, `GET|PUT /api/me/state`, `GET /api/auth/google`, `GET /api/auth/github`.
 
 ## API
 
