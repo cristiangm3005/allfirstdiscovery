@@ -106,6 +106,12 @@ kbd{font:10.5px var(--code);border:1px solid var(--bd2);border-radius:4px;paddin
 .modes button:hover{color:var(--ink)}
 .modes button.on{background:var(--s2);color:var(--ink);box-shadow:inset 0 0 0 1px var(--bd2)}
 .modes button.on i{color:var(--acc)}
+.acct{display:flex;align-items:center;gap:8px;margin-left:6px;white-space:nowrap}
+.acct:empty{display:none}
+.acct-n{font-size:12.5px;color:var(--mut);max-width:150px;overflow:hidden;text-overflow:ellipsis}
+.acct-n b{color:var(--ink);font-weight:600}
+.acct a.btn{text-decoration:none}
+@media (max-width:1180px){.acct-n{display:none}}
 
 /* Buttons & Badges */
 .btn{
@@ -606,6 +612,7 @@ ul.kl li{margin:0 0 6px;line-height:1.5}
       <button data-m="studio"><i>[03]</i><span>Research Studio</span></button>
       <button data-m="repo"><i>[04]</i><span>Repositorio</span></button>
     </nav>
+    <div class="acct" id="acct" aria-live="polite"></div>
   </header>
 
   <!-- VISTA 1: RADAR DIARIO -->
@@ -769,7 +776,7 @@ try{
   SAMPLE.studio=JSON.parse(JSON.stringify(S.studio));SAMPLE.proj=S.proj;
   if(sv){['repo','tags','folders','ex','studio','style','proj','up','started','saved'].forEach(k=>{if(sv[k]!==undefined)S[k]=sv[k]})}
 }catch(e){}
-const save=()=>{try{S.repo.forEach(id=>{const p=byId(id);if(p&&p.real)S.saved[id]=slimPaper(p)});Object.keys(S.saved).forEach(id=>{if(!S.repo.includes(id))delete S.saved[id]});localStorage.setItem('afd-v2',JSON.stringify({saved:S.saved,repo:S.repo,tags:S.tags,folders:S.folders,ex:S.ex,studio:S.studio,style:S.style,proj:S.proj,up:S.up,started:S.started}))}catch(e){}};
+const save=()=>{try{S.repo.forEach(id=>{const p=byId(id);if(p&&p.real)S.saved[id]=slimPaper(p)});Object.keys(S.saved).forEach(id=>{if(!S.repo.includes(id))delete S.saved[id]});localStorage.setItem('afd-v2',JSON.stringify({saved:S.saved,repo:S.repo,tags:S.tags,folders:S.folders,ex:S.ex,studio:S.studio,style:S.style,proj:S.proj,up:S.up,started:S.started}))}catch(e){}if(window.afdSync)window.afdSync()};
 const toast=m=>{const t=$('#toast');t.textContent=m;t.classList.add('on');clearTimeout(toast.h);toast.h=setTimeout(()=>t.classList.remove('on'),2000)};
 
 /* ---------- Fecha & Calendario ---------- */
@@ -1889,7 +1896,84 @@ document.addEventListener('keydown',e=>{
 
 function route(){const h=location.hash.slice(1);if(h==='studio')setMode('studio');else if(h==='repo')setMode('repo');else if(h==='reader')setMode('reader');else setMode('feed')}
 addEventListener('hashchange',()=>{const h=location.hash.slice(1)||'feed';if(h!==S.mode)route()});
-boot();
+
+/* ---------- Cuenta del cliente y sincronización del Repositorio ---------- */
+const ACCT={user:null,ready:false,timer:null,pending:false};
+const STATE_KEYS=['saved','repo','tags','folders','ex','studio','style','proj','up','started'];
+const readLocal=()=>{try{return JSON.parse(localStorage.getItem('afd-v2')||'null')}catch(e){return null}};
+const uniq=a=>[...new Set(a)];
+// Primera vez en este navegador con esta cuenta: se suman ambos lados sin perder nada.
+function mergeState(loc,srv){
+  const out={...loc,...srv};
+  out.repo=uniq([...(srv.repo||[]),...(loc.repo||[])]);
+  out.saved={...(loc.saved||{}),...(srv.saved||{})};
+  out.tags={...(loc.tags||{}),...(srv.tags||{})};
+  out.folders=uniq([...(srv.folders||[]),...(loc.folders||[])]);
+  const seen=new Set();
+  out.ex=[...(srv.ex||[]),...(loc.ex||[])].filter(e=>{const k=e.pid+'|'+e.text;if(seen.has(k))return false;seen.add(k);return true});
+  out.studio={...(loc.studio||{})};
+  Object.entries(srv.studio||{}).forEach(([k,v])=>{if(v&&String(v).trim())out.studio[k]=v});
+  const srvUp=srv.up||[];
+  out.up=[...srvUp,...(loc.up||[]).filter(u=>!srvUp.some(x=>x.id===u.id))];
+  out.started=!!(srv.started||loc.started);
+  return out;
+}
+function applyState(d){
+  STATE_KEYS.forEach(k=>{if(d[k]!==undefined)S[k]=d[k]});
+  Object.values(S.saved||{}).forEach(p=>{if(!byId(p.id))P.push(p)});
+  S.hadSaved=true;
+  try{localStorage.setItem('afd-v2',JSON.stringify(d))}catch(e){}
+  if(S.mode==='feed')renderFeed();else if(S.mode==='studio')renderStudio();else if(S.mode==='repo')renderRV();
+}
+async function pushState(keepalive){
+  if(!ACCT.user)return;
+  ACCT.pending=false;
+  const data=readLocal();if(!data)return;
+  try{
+    const r=await fetch(API+'/me/state',{method:'PUT',credentials:'include',keepalive:!!keepalive,headers:{'content-type':'application/json'},body:JSON.stringify({data})});
+    if(r.status===401){ACCT.user=null;renderAcct();toast('Tu sesión expiró. Vuelve a ingresar para sincronizar.')}
+    else if(r.status===413)toast('El repositorio supera 500 KB: no se pudo sincronizar.');
+  }catch(e){ACCT.pending=true}
+}
+window.afdSync=()=>{if(!ACCT.ready||!ACCT.user)return;ACCT.pending=true;clearTimeout(ACCT.timer);ACCT.timer=setTimeout(()=>pushState(),2000)};
+addEventListener('pagehide',()=>{if(ACCT.pending){clearTimeout(ACCT.timer);pushState(true)}});
+function renderAcct(){
+  const el=$('#acct');
+  if(ACCT.user){
+    el.innerHTML=`<span class="acct-n" title="${esc(ACCT.user.email)}">Hola, <b>${esc(ACCT.user.name.split(' ')[0])}</b></span><button class="btn sm" id="acctOut">Cerrar sesión</button>`;
+    $('#acctOut').onclick=logout;
+  }else{
+    el.innerHTML=`<a class="btn sm pri" href="/acceso?next=${encodeURIComponent(location.pathname+location.hash)}">Ingresar</a>`;
+  }
+}
+async function logout(){
+  clearTimeout(ACCT.timer);
+  if(ACCT.pending)await pushState();
+  try{await fetch(API+'/auth/logout',{method:'POST',credentials:'include'})}catch(e){}
+  // En un computador compartido, la investigación no queda en el navegador.
+  try{localStorage.removeItem('afd-v2');localStorage.removeItem('afd-sync-uid')}catch(e){}
+  location.assign('/');
+}
+async function initAccount(){
+  let me=null;
+  try{const r=await fetch(API+'/auth/me',{credentials:'include'});if(r.ok)me=await r.json()}catch(e){}
+  if(!me){return} // Sin servidor (modo demostración): no se muestra el acceso.
+  ACCT.user=me.user;renderAcct();
+  if(!ACCT.user)return;
+  try{
+    const r=await fetch(API+'/me/state',{credentials:'include'});
+    const srv=r.ok?(await r.json()).data:null;
+    const local=S.hadSaved?readLocal():null;
+    let synced=null;try{synced=localStorage.getItem('afd-sync-uid')}catch(e){}
+    ACCT.ready=true;
+    if(!srv){if(local)await pushState()}
+    else if(local&&synced!==ACCT.user.id){applyState(mergeState(local,srv));await pushState()}
+    else applyState(srv);
+    try{localStorage.setItem('afd-sync-uid',ACCT.user.id)}catch(e){}
+  }catch(e){ACCT.ready=true}
+}
+
+boot().then(initAccount);
 }
 </script>
 </body>

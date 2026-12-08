@@ -54,4 +54,23 @@ export const config = {
   },
 
   showAbstracts: bool(process.env.SHOW_ABSTRACTS, true),
+
+  auth: {
+    // URL pública del sitio (para el regreso de Google). Vacío = se deduce de la petición.
+    publicUrl: (process.env.PUBLIC_URL || '').replace(/\/$/, ''),
+    sessionDays: num(process.env.SESSION_DAYS, 30),
+    // Intentos de registro / ingreso por minuto, por IP y por correo.
+    rateMax: num(process.env.AUTH_RATE_MAX, 5),
+    // Cookie "Secure": auto = solo cuando la petición llega por HTTPS (Render siempre lo hace).
+    cookieSecure: process.env.COOKIE_SECURE || 'auto',
+    bcryptCost: num(process.env.BCRYPT_COST, 12),
+    stateMaxBytes: num(process.env.STATE_MAX_KB, 500) * 1024,
+    google: {
+      clientId: process.env.GOOGLE_CLIENT_ID || '',
+      clientSecret: process.env.GOOGLE_CLIENT_SECRET || '',
+      authUrl: process.env.GOOGLE_AUTH_URL || 'https://accounts.google.com/o/oauth2/v2/auth',
+      tokenUrl: process.env.GOOGLE_TOKEN_URL || 'https://oauth2.googleapis.com/token',
+      userinfoUrl: process.env.GOOGLE_USERINFO_URL || 'https://openidconnect.googleapis.com/v1/userinfo',
+    },
+  },
 };

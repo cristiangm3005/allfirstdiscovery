@@ -8,6 +8,7 @@ import { getFulltext, backfillAbstract, resolveReferences } from './fulltext.js'
 import { getAnalysis, analysisEnabled } from './analysis.js';
 import { refreshSources, ingestWindow } from './ingest.js';
 import { startScheduler } from './scheduler.js';
+import { authRouter } from './auth.js';
 
 const here = path.dirname(fileURLToPath(import.meta.url));
 const DATE_RE = /^\d{4}-\d{2}-\d{2}$/;
@@ -124,14 +125,29 @@ const wrap = (fn) => (req, res, next) => fn(req, res).catch(next);
 export function createApp() {
   const app = express();
   app.set('trust proxy', 1);
-  app.use(express.json({ limit: '100kb' }));
+  // El estado sincronizado del Repositorio puede pesar hasta 500 KB; el resto de la API, 100 KB.
+  const jsonSmall = express.json({ limit: '100kb' });
+  const jsonState = express.json({ limit: '600kb' });
+  app.use((req, res, next) => (req.path === '/api/me/state' ? jsonState : jsonSmall)(req, res, next));
+
+  // CORS: con "*" la API pública queda abierta pero sin cookies; con una lista de orígenes,
+  // solo esos orígenes pueden llamar a la API con la sesión del usuario.
+  const origins = config.corsOrigin.split(',').map((s) => s.trim()).filter(Boolean);
   app.use('/api', (req, res, next) => {
-    res.set('Access-Control-Allow-Origin', config.corsOrigin);
+    const origin = req.get('origin');
+    if (origins.includes('*')) {
+      res.set('Access-Control-Allow-Origin', '*');
+    } else if (origin && origins.includes(origin)) {
+      res.set('Access-Control-Allow-Origin', origin);
+      res.set('Access-Control-Allow-Credentials', 'true');
+      res.vary('Origin');
+    }
     res.set('Access-Control-Allow-Headers', 'content-type, authorization');
-    res.set('Access-Control-Allow-Methods', 'GET, POST, OPTIONS');
+    res.set('Access-Control-Allow-Methods', 'GET, POST, PUT, OPTIONS');
     if (req.method === 'OPTIONS') return res.sendStatus(204);
     next();
   });
+  app.use('/api', authRouter());
 
   app.get('/api/health', wrap(async (req, res) => {
     const r = await q(`select max(publication_date) filter (where publication_date <= (now() at time zone 'utc')::date) as latest,
@@ -254,6 +270,8 @@ export function createApp() {
 
   // eslint-disable-next-line no-unused-vars
   app.use((err, req, res, next) => {
+    if (err.type === 'entity.too.large') return res.status(413).json({ error: 'La solicitud es demasiado grande.' });
+    if (err.type === 'entity.parse.failed') return res.status(400).json({ error: 'JSON inválido.' });
     const status = err.status && err.status >= 400 && err.status < 600 ? err.status : 500;
     if (status === 500) console.error(err);
     res.status(status).json({ error: status === 500 ? 'Error interno del servidor' : err.message });

@@ -125,6 +125,18 @@ Antes de lanzar comercialmente, conviene que un abogado revise estos puntos y lo
 
 ---
 
+## Cuentas de clientes
+
+Los visitantes pueden usar todo como invitados; al crear una cuenta en `/acceso`, su Repositorio, extractos y Research Studio se guardan en el servidor y aparecen en cualquier navegador.
+
+- **Registro e ingreso** con correo y contraseña (bcrypt, mínimo 10 caracteres). Las sesiones viven en PostgreSQL (tabla `sessions`, solo el SHA-256 del token) y duran 30 días en una cookie `afd_sid` HttpOnly, Secure y SameSite=Lax.
+- **Sincronización**: la primera vez que alguien ingresa en un navegador, lo que tenía guardado se suma a lo del servidor sin perder nada; luego cada cambio se sube 2 s después de hacerse. Al cerrar sesión se borra la copia local.
+- **Google** (opcional): crea un ID de cliente OAuth tipo "Aplicación web" en Google Cloud, agrega como URI de redireccionamiento `https://allfirstdiscovery.com/api/auth/google/callback` y define `GOOGLE_CLIENT_ID` y `GOOGLE_CLIENT_SECRET`. Sin ellas, el botón no aparece.
+- **Video de la portada**: `sh deploy/media.sh` descarga el video a `public/media/` y genera su poster. Mientras no exista, la página lo carga desde CloudFront.
+- Antes de abrir el registro al público, publica `/privacidad` y `/terminos` (la casilla de registro enlaza a ambas).
+
+Endpoints: `POST /api/auth/register`, `POST /api/auth/login`, `POST /api/auth/logout`, `GET /api/auth/me`, `GET|PUT /api/me/state`, `GET /api/auth/google`.
+
 ## API
 
 Todos los endpoints devuelven JSON.

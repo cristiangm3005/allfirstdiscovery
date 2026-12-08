@@ -1,0 +1,176 @@
+// Cuentas, sesiones y estado sincronizado contra PostgreSQL real.
+// Requiere TEST_DATABASE_URL (ver README).
+import test, { before, after } from 'node:test';
+import assert from 'node:assert/strict';
+import http from 'node:http';
+
+const DB = process.env.TEST_DATABASE_URL;
+let server; let base; let db; let google; let auth;
+
+before(async () => {
+  if (!DB) return;
+  // Google falso: token + userinfo.
+  google = http.createServer((req, res) => {
+    res.setHeader('content-type', 'application/json');
+    if (req.url === '/token') return res.end(JSON.stringify({ access_token: 'tok-1' }));
+    if (req.url === '/userinfo') {
+      if (req.headers.authorization !== 'Bearer tok-1') { res.statusCode = 401; return res.end('{}'); }
+      return res.end(JSON.stringify({ sub: 'g-123', email: 'Gabi@Example.com', email_verified: true, name: 'Gabi Google' }));
+    }
+    res.statusCode = 404; res.end('{}');
+  });
+  await new Promise((r) => google.listen(0, '127.0.0.1', r));
+  const g = `http://127.0.0.1:${google.address().port}`;
+  Object.assign(process.env, {
+    DATABASE_URL: DB, SCHEDULER: 'off', AUTH_RATE_MAX: '100', BCRYPT_COST: '4',
+    GOOGLE_CLIENT_ID: 'cid', GOOGLE_CLIENT_SECRET: 'secret',
+    GOOGLE_AUTH_URL: `${g}/auth`, GOOGLE_TOKEN_URL: `${g}/token`, GOOGLE_USERINFO_URL: `${g}/userinfo`,
+  });
+  db = await import('../src/db.js');
+  await db.q('drop schema public cascade; create schema public;');
+  await db.migrate();
+  auth = await import('../src/auth.js');
+  const app = (await import('../src/server.js')).createApp();
+  await new Promise((r) => { server = app.listen(0, '127.0.0.1', r); });
+  base = `http://127.0.0.1:${server.address().port}`;
+});
+
+after(async () => {
+  if (!DB) return;
+  server?.close();
+  google?.close();
+  await db.pool.end();
+});
+
+/** Cliente mínimo que guarda cookies como un navegador. */
+function client() {
+  const jar = {};
+  return {
+    jar,
+    async call(method, path, body, headers = {}) {
+      const r = await fetch(base + path, {
+        method,
+        redirect: 'manual',
+        headers: {
+          ...(body ? { 'content-type': 'application/json' } : {}),
+          cookie: Object.entries(jar).map(([k, v]) => `${k}=${v}`).join('; '),
+          ...headers,
+        },
+        body: body ? JSON.stringify(body) : undefined,
+      });
+      for (const c of r.headers.getSetCookie()) {
+        const [kv, ...attrs] = c.split(';');
+        const [k, v] = kv.split('=');
+        if (attrs.some((a) => /max-age=0/i.test(a.trim()))) delete jar[k]; else jar[k] = v;
+      }
+      const text = await r.text();
+      let json = null;
+      try { json = JSON.parse(text); } catch { /* no es JSON */ }
+      return { status: r.status, body: json, headers: r.headers };
+    },
+  };
+}
+
+const NEW = { name: 'Ana Pérez', email: 'Ana@Example.com', password: 'clave-segura-123', terms: true };
+
+test('registro crea la cuenta, abre sesión y guarda la contraseña con hash', { skip: !DB }, async () => {
+  const c = client();
+  const r = await c.call('POST', '/api/auth/register', NEW);
+  assert.equal(r.status, 201);
+  assert.deepEqual({ name: r.body.user.name, email: r.body.user.email }, { name: 'Ana Pérez', email: 'ana@example.com' });
+  const setCookie = r.headers.getSetCookie().join(' ');
+  assert.match(setCookie, /afd_sid=.+HttpOnly; SameSite=Lax; Max-Age=2592000/);
+  const me = await c.call('GET', '/api/auth/me');
+  assert.equal(me.body.user.email, 'ana@example.com');
+  const row = (await db.q('select password_hash from users where email = $1', ['ana@example.com'])).rows[0];
+  assert.match(row.password_hash, /^\$2[aby]\$/);
+  // En la base se guarda el SHA-256 del token, nunca el token.
+  const sess = (await db.q('select id from sessions')).rows.map((x) => x.id);
+  assert.ok(!sess.includes(c.jar.afd_sid));
+});
+
+test('registro valida los campos y rechaza un correo duplicado', { skip: !DB }, async () => {
+  const c = client();
+  assert.equal((await c.call('POST', '/api/auth/register', { ...NEW, email: 'otra@example.com', password: 'corta' })).body.field, 'password');
+  assert.equal((await c.call('POST', '/api/auth/register', { ...NEW, email: 'no-es-correo' })).body.field, 'email');
+  assert.equal((await c.call('POST', '/api/auth/register', { ...NEW, email: 'otra@example.com', terms: false })).body.field, 'terms');
+  const dup = await c.call('POST', '/api/auth/register', { ...NEW, email: 'ANA@example.com' });
+  assert.equal(dup.status, 409);
+  assert.equal(c.jar.afd_sid, undefined);
+});
+
+test('ingreso: contraseña incorrecta y correo inexistente dan el mismo mensaje', { skip: !DB }, async () => {
+  const c = client();
+  const bad = await c.call('POST', '/api/auth/login', { email: 'ana@example.com', password: 'no-es-la-clave' });
+  const none = await c.call('POST', '/api/auth/login', { email: 'nadie@example.com', password: 'no-es-la-clave' });
+  assert.equal(bad.status, 401);
+  assert.equal(none.status, 401);
+  assert.equal(bad.body.error, none.body.error);
+  assert.equal(c.jar.afd_sid, undefined);
+  const ok = await c.call('POST', '/api/auth/login', { email: ' ANA@example.com ', password: NEW.password });
+  assert.equal(ok.status, 200);
+  assert.ok(c.jar.afd_sid);
+});
+
+test('cerrar sesión invalida la cookie en el servidor', { skip: !DB }, async () => {
+  const c = client();
+  await c.call('POST', '/api/auth/login', { email: 'ana@example.com', password: NEW.password });
+  const stolen = c.jar.afd_sid;
+  assert.equal((await c.call('POST', '/api/auth/logout')).status, 200);
+  assert.equal((await c.call('GET', '/api/auth/me')).body.user, null);
+  const r = await fetch(`${base}/api/auth/me`, { headers: { cookie: `afd_sid=${stolen}` } });
+  assert.equal((await r.json()).user, null);
+});
+
+test('el estado del repositorio se guarda y aparece en otro navegador', { skip: !DB }, async () => {
+  const a = client(); const b = client();
+  await a.call('POST', '/api/auth/login', { email: 'ana@example.com', password: NEW.password });
+  assert.equal((await a.call('GET', '/api/me/state')).body.data, null);
+  const data = { repo: ['W1'], tags: { W1: 'Tesis' }, folders: ['Tesis'], studio: { 'c1.0': 'Texto' } };
+  assert.equal((await a.call('PUT', '/api/me/state', { data })).status, 200);
+  await b.call('POST', '/api/auth/login', { email: 'ana@example.com', password: NEW.password });
+  assert.deepEqual((await b.call('GET', '/api/me/state')).body.data, data);
+  // Sin sesión no hay acceso; los límites de tamaño se respetan.
+  assert.equal((await client().call('GET', '/api/me/state')).status, 401);
+  const big = { studio: { x: 'a'.repeat(520 * 1024) } };
+  assert.equal((await a.call('PUT', '/api/me/state', { data: big })).status, 413);
+  assert.equal((await a.call('PUT', '/api/me/state', { data: [1, 2] })).status, 400);
+});
+
+test('rechaza escrituras desde otros sitios', { skip: !DB }, async () => {
+  const c = client();
+  const r = await c.call('POST', '/api/auth/login', { email: 'ana@example.com', password: NEW.password }, { origin: 'https://sitio-malo.com' });
+  assert.equal(r.status, 403);
+});
+
+test('Google: valida el state, crea la sesión y redirige al next interno', { skip: !DB }, async () => {
+  const c = client();
+  const start = await c.call('GET', '/api/auth/google?next=/%23repo');
+  assert.equal(start.status, 302);
+  const loc = new URL(start.headers.get('location'));
+  assert.equal(loc.searchParams.get('client_id'), 'cid');
+  assert.match(loc.searchParams.get('redirect_uri'), /\/api\/auth\/google\/callback$/);
+  const state = loc.searchParams.get('state');
+  const forged = await client().call('GET', `/api/auth/google/callback?code=x&state=${state}`);
+  assert.equal(forged.headers.get('location'), '/acceso?error=google');
+  const done = await c.call('GET', `/api/auth/google/callback?code=abc&state=${state}`);
+  assert.equal(done.status, 302);
+  assert.equal(done.headers.get('location'), '/#repo');
+  const me = await c.call('GET', '/api/auth/me');
+  assert.equal(me.body.user.email, 'gabi@example.com');
+  assert.equal(me.body.google, true);
+});
+
+test('safeNext solo acepta rutas internas', { skip: !DB }, () => {
+  assert.equal(auth.safeNext('/#repo'), '/#repo');
+  assert.equal(auth.safeNext('//malo.com'), '/');
+  assert.equal(auth.safeNext('/\\malo.com'), '/');
+  assert.equal(auth.safeNext('https://malo.com'), '/');
+  assert.equal(auth.safeNext('/api/auth/logout'), '/');
+});
+
+test('/acceso se sirve como página', { skip: !DB }, async () => {
+  const r = await fetch(`${base}/acceso`);
+  assert.equal(r.status, 200);
+  assert.match(await r.text(), /<form/);
+});

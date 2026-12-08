@@ -26,3 +26,18 @@ services:
         value: '30'
       - key: MAX_DB_MB
         value: '850'
+      # --- Cuentas de clientes ---
+      - key: PUBLIC_URL
+        value: 'https://allfirstdiscovery.com'
+      # Solo este origen puede usar la API con la sesión del usuario.
+      - key: CORS_ORIGIN
+        value: 'https://allfirstdiscovery.com'
+      # Ingreso con Google (opcional: si faltan, el botón se oculta).
+      - key: GOOGLE_CLIENT_ID
+        sync: false
+      - key: GOOGLE_CLIENT_SECRET
+        sync: false
+      - key: ADMIN_TOKEN
+        sync: false
+      - key: ANTHROPIC_API_KEY
+        sync: false
